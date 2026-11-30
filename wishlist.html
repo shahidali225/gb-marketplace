@@ -1,0 +1,130 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>My Wishlist - GB Marketplace</title>
+<link rel="stylesheet" href="css/style.css">
+
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#f5f5f5;font-family:Arial,sans-serif;color:#222}
+.container{max-width:1100px;margin:auto;padding:18px}
+.header{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap}
+.header a{color:#f85606;text-decoration:none;font-weight:bold}
+h1{font-size:25px}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(155px,1fr));gap:14px;margin-top:20px}
+.card{background:white;border-radius:11px;overflow:hidden;box-shadow:0 2px 8px #0000000c}
+.image{height:155px;background:#eee;display:flex;align-items:center;justify-content:center}
+.image img{width:100%;height:100%;object-fit:contain}
+.content{padding:12px}
+.name{font-weight:bold;min-height:38px}
+.price{color:#f85606;font-weight:bold;margin:10px 0}
+button{width:100%;padding:10px;border:0;border-radius:7px;cursor:pointer;margin-top:7px}
+.view{background:#f85606;color:white}
+.remove{background:#ffecec;color:#c62828}
+.empty{text-align:center;background:white;padding:40px 15px;border-radius:12px;margin-top:20px}
+</style>
+</head>
+
+<body>
+<div class="container">
+
+<div class="header">
+<h1>❤️ My Wishlist</h1>
+<a href="index.html">← Continue Shopping</a>
+</div>
+
+<div id="wishlistGrid" class="grid"></div>
+
+</div>
+
+<script>
+let wishlist=JSON.parse(localStorage.getItem("gb_wishlist"))||[];
+let cart=JSON.parse(localStorage.getItem("gb_cart"))||[];
+
+const sellerProducts=JSON.parse(localStorage.getItem("gb_seller_products"))||[];
+
+const demoProducts=[
+{id:1,name:"Smartphone",price:25000,category:"Electronics",stock:10},
+{id:2,name:"Travel Backpack",price:3500,category:"Tourism Products",stock:15},
+{id:3,name:"Local Honey",price:1800,category:"Local Products",stock:20}
+];
+
+const products=[...demoProducts,...sellerProducts];
+
+function safe(value){
+return String(value??"").replace(/[&<>"']/g,c=>({
+"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#039;"
+})[c]);
+}
+
+function getImage(value){
+if(value&&(/^https?:\/\//i.test(value)||/^data:image\//i.test(value))){
+return value;
+}
+return "";
+}
+
+function saveWishlist(){
+localStorage.setItem("gb_wishlist",JSON.stringify(wishlist));
+}
+
+function render(){
+const grid=document.getElementById("wishlistGrid");
+
+if(!wishlist.length){
+grid.className="";
+grid.innerHTML=`
+<div class="empty">
+<h2>Your Wishlist is Empty ❤️</h2>
+<p>Save products you like and find them here.</p>
+<a href="index.html">Explore Products</a>
+</div>`;
+return;
+}
+
+grid.className="grid";
+
+grid.innerHTML=wishlist.map(id=>{
+const product=products.find(p=>String(p.id)===String(id));
+
+if(!product)return "";
+
+const image=getImage(product.image);
+
+return `
+<div class="card">
+<div class="image">
+${image?`<img src="${image}" alt="${safe(product.name)}">`:"📦"}
+</div>
+<div class="content">
+<div class="name">${safe(product.name)}</div>
+<div class="price">Rs. ${Number(product.discountPrice||product.price||0).toLocaleString("en-PK")}</div>
+<button class="view" onclick="viewProduct('${encodeURIComponent(String(product.id))}')">View Product</button>
+<button class="remove" onclick="removeProduct('${encodeURIComponent(String(product.id))}')">Remove ❤️</button>
+</div>
+</div>`;
+}).join("");
+
+if(!grid.innerHTML.trim()){
+grid.innerHTML='<div class="empty">No saved products found.</div>';
+}
+}
+
+function viewProduct(id){
+location.href="product.html?id="+id;
+}
+
+function removeProduct(id){
+const productId=decodeURIComponent(id);
+wishlist=wishlist.filter(item=>String(item)!==productId);
+saveWishlist();
+render();
+}
+
+render();
+</script>
+</body>
+</html>

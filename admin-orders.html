@@ -1,0 +1,253 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Order Management - GB Marketplace</title>
+<link rel="stylesheet" href="css/style.css">
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#f5f6fa;color:#222;font-family:Arial,sans-serif}
+header{background:#222;color:white;padding:16px 20px;display:flex;justify-content:space-between;align-items:center}
+header h2{margin:0;font-size:20px}
+header span{color:#ff7b36}
+.container{max-width:1100px;margin:auto;padding:20px}
+.back{color:#f85606;text-decoration:none;font-weight:bold}
+.subtitle{color:#777}
+.summary{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin:20px 0}
+.summary-card{background:white;padding:18px;border-radius:10px;border:1px solid #eee}
+.summary-card p{margin:0 0 8px;color:#777;font-size:13px}
+.summary-card h2{margin:0;color:#f85606}
+.filters{display:flex;gap:8px;flex-wrap:wrap;margin:20px 0}
+.filters button{padding:10px 13px;border:1px solid #ddd;background:white;border-radius:7px;cursor:pointer}
+.filters button.active{background:#f85606;color:white;border-color:#f85606}
+.order-list{display:grid;gap:15px}
+.order-card{background:white;border:1px solid #eee;border-radius:12px;padding:18px}
+.order-head{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap}
+.order-head h3{margin:0}
+.status{padding:6px 10px;border-radius:20px;font-size:12px;font-weight:bold;background:#fff1d6;color:#946000}
+.status.delivered{background:#e2f6e9;color:#137333}
+.status.cancelled{background:#fde8e7;color:#c5221f}
+.details{display:grid;grid-template-columns:repeat(2,1fr);gap:10px;margin:15px 0;font-size:14px}
+.details p{margin:0;overflow-wrap:anywhere}
+.items{background:#f8f8f8;padding:12px;border-radius:8px;margin:12px 0;font-size:14px;line-height:1.8}
+.actions{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+.actions select{padding:10px;border:1px solid #ddd;border-radius:7px;flex:1;min-width:150px}
+.actions button{background:#f85606;color:white;border:0;padding:11px 15px;border-radius:7px;cursor:pointer}
+.empty{background:white;padding:35px;text-align:center;border-radius:10px;color:#777}
+@media(max-width:600px){.container{padding:14px}.summary{grid-template-columns:repeat(2,1fr)}.details{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+
+<header>
+<h2>GB <span>Marketplace</span></h2>
+<a href="admin-dashboard.html" style="color:white;text-decoration:none">Dashboard</a>
+</header>
+
+<main class="container">
+
+<a href="admin-dashboard.html" class="back">← Back to Dashboard</a>
+
+<h1>Order Management</h1>
+<p class="subtitle">Monitor and manage all marketplace orders.</p>
+
+<div class="summary">
+<div class="summary-card">
+<p>Total Orders</p>
+<h2 id="totalOrders">0</h2>
+</div>
+<div class="summary-card">
+<p>Total Sales</p>
+<h2 id="totalSales">Rs. 0</h2>
+</div>
+<div class="summary-card">
+<p>Delivered Orders</p>
+<h2 id="deliveredOrders">0</h2>
+</div>
+</div>
+
+<div class="filters">
+<button class="active" onclick="filterOrders('All',this)">All Orders</button>
+<button onclick="filterOrders('Pending',this)">Pending</button>
+<button onclick="filterOrders('Confirmed',this)">Confirmed</button>
+<button onclick="filterOrders('Processing',this)">Processing</button>
+<button onclick="filterOrders('Shipped',this)">Shipped</button>
+<button onclick="filterOrders('Delivered',this)">Delivered</button>
+<button onclick="filterOrders('Cancelled',this)">Cancelled</button>
+</div>
+
+<div id="orderList" class="order-list"></div>
+
+</main>
+
+<script>
+const session=JSON.parse(
+localStorage.getItem("gb_admin_session")||"null"
+);
+
+if(!session||!session.email){
+window.location.href="admin-login.html";
+}
+
+let currentFilter="All";
+
+function getOrders(){
+try{
+return JSON.parse(localStorage.getItem("gb_orders")||"[]");
+}catch{
+return [];
+}
+}
+
+function saveOrders(orders){
+localStorage.setItem("gb_orders",JSON.stringify(orders));
+}
+
+function safe(value){
+return String(value??"").replace(/[&<>"']/g,char=>({
+"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"
+})[char]);
+}
+
+function money(value){
+return Number(value||0).toLocaleString("en-PK");
+}
+
+function filterOrders(status,button){
+currentFilter=status;
+document.querySelectorAll(".filters button")
+.forEach(btn=>btn.classList.remove("active"));
+button.classList.add("active");
+renderOrders();
+}
+
+function renderOrders(){
+
+const orders=getOrders();
+const list=document.getElementById("orderList");
+
+const delivered=orders.filter(o=>o.status==="Delivered");
+
+let totalSales=0;
+orders.forEach(order=>{
+totalSales+=Number(order.total||order.totalAmount||0);
+});
+
+document.getElementById("totalOrders").textContent=orders.length;
+document.getElementById("totalSales").textContent="Rs. "+money(totalSales);
+document.getElementById("deliveredOrders").textContent=delivered.length;
+
+const filtered=currentFilter==="All"
+?orders
+:orders.filter(order=>(order.status||"Pending")===currentFilter);
+
+if(!filtered.length){
+list.innerHTML='<div class="empty">No orders found.</div>';
+return;
+}
+
+list.innerHTML=filtered.map(order=>{
+
+const status=order.status||"Pending";
+
+const statusClass=status==="Delivered"?"delivered":
+status==="Cancelled"?"cancelled":"";
+
+const orderId=String(order.id||order.orderId||"N/A");
+
+const customer=order.customer||order.customerName||order.name||"Customer";
+
+const phone=order.phone||order.customerPhone||"-";
+
+const address=order.address||order.customerAddress||"-";
+
+const items=Array.isArray(order.items)?order.items:[];
+
+const itemsHTML=items.length
+?items.map(item=>`
+<div>
+${safe(item.name||item.productName||"Product")}
+× ${safe(item.quantity||1)}
+— Rs. ${money(Number(item.price||0)*Number(item.quantity||1))}
+</div>
+`).join("")
+:"No item details available.";
+
+const date=order.date||order.createdAt||"-";
+
+return `
+<div class="order-card">
+
+<div class="order-head">
+<h3>Order #${safe(orderId)}</h3>
+<span class="status ${statusClass}">${safe(status)}</span>
+</div>
+
+<div class="details">
+<p><strong>Customer:</strong> ${safe(customer)}</p>
+<p><strong>Phone:</strong> ${safe(phone)}</p>
+<p><strong>Address:</strong> ${safe(address)}</p>
+<p><strong>Date:</strong> ${safe(date)}</p>
+<p><strong>Payment:</strong> ${safe(order.paymentMethod||order.payment||"Not specified")}</p>
+<p><strong>Total:</strong> Rs. ${money(order.total||order.totalAmount||0)}</p>
+</div>
+
+<div class="items">
+<strong>Ordered Products</strong>
+${itemsHTML}
+</div>
+
+<div class="actions">
+
+<select id="status-${safe(orderId)}">
+${["Pending","Confirmed","Processing","Shipped","Delivered","Cancelled"].map(s=>
+`<option value="${s}" ${s===status?"selected":""}>${s}</option>`
+).join("")}
+</select>
+
+<button onclick="updateOrder('${encodeURIComponent(orderId)}')">
+Update Status
+</button>
+
+</div>
+
+</div>
+`;
+}).join("");
+}
+
+function updateOrder(encodedId){
+
+const id=decodeURIComponent(encodedId);
+
+const newStatus=document.getElementById("status-"+id).value;
+
+if(!confirm("Change order status to "+newStatus+"?"))return;
+
+const orders=getOrders();
+
+const index=orders.findIndex(order=>
+String(order.id||order.orderId||"N/A")===id
+);
+
+if(index===-1){
+alert("Order not found.");
+return;
+}
+
+orders[index].status=newStatus;
+orders[index].statusUpdatedAt=new Date().toISOString();
+
+saveOrders(orders);
+renderOrders();
+
+alert("Order status updated successfully.");
+}
+
+renderOrders();
+</script>
+
+</body>
+</html>

@@ -1,0 +1,493 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>About Us - GB Marketplace</title>
+
+<link rel="stylesheet" href="css/style.css">
+
+<style>
+/* ABOUT PAGE - INDEPENDENT DESIGN */
+
+#aboutPage {
+    font-family: Arial, sans-serif;
+    color: #222;
+    background: #f5f5f5;
+    min-height: 100vh;
+    padding: 20px 15px;
+    box-sizing: border-box;
+}
+
+#aboutPage * {
+    box-sizing: border-box;
+}
+
+#aboutPage .about-container {
+    width: 100%;
+    max-width: 1100px;
+    margin: auto;
+}
+
+/* HEADER */
+
+#aboutPage .about-header {
+    background: #fff;
+    padding: 18px 22px;
+    border-radius: 12px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 15px;
+    flex-wrap: wrap;
+    box-shadow: 0 2px 10px rgba(0,0,0,.04);
+}
+
+#aboutPage .about-logo {
+    font-size: 24px;
+    font-weight: 800;
+    color: #f85606;
+}
+
+#aboutPage .back-link {
+    color: #f85606;
+    text-decoration: none;
+    font-weight: bold;
+}
+
+/* HERO */
+
+#aboutPage .about-hero {
+    margin-top: 25px;
+    min-height: 390px;
+    padding: 55px 45px;
+    border-radius: 25px;
+    background: linear-gradient(120deg,#f85606,#ff751f);
+    color: white;
+    display: grid;
+    grid-template-columns: 1.2fr .8fr;
+    align-items: center;
+    gap: 25px;
+    overflow: hidden;
+}
+
+#aboutPage .hero-content {
+    min-width: 0;
+}
+
+#aboutPage .hero-content h1 {
+    font-size: clamp(34px, 5vw, 54px);
+    line-height: 1.12;
+    margin: 0 0 20px;
+    color: white;
+    overflow-wrap: break-word;
+}
+
+#aboutPage .hero-content p {
+    font-size: 17px;
+    line-height: 1.8;
+    margin: 8px 0;
+    color: white;
+}
+
+#aboutPage .hero-label {
+    display: inline-block;
+    padding: 8px 14px;
+    background: rgba(255,255,255,.18);
+    border-radius: 30px;
+    font-size: 13px;
+    margin-bottom: 18px;
+}
+
+/* SHOPPING ILLUSTRATION */
+
+#aboutPage .hero-art {
+    min-width: 0;
+    min-height: 240px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 12px;
+    position: relative;
+}
+
+#aboutPage .shopping-bag {
+    width: 115px;
+    height: 145px;
+    border-radius: 8px 8px 15px 15px;
+    background: #fff;
+    position: relative;
+    transform: rotate(-8deg);
+    box-shadow: 0 15px 25px rgba(0,0,0,.12);
+}
+
+#aboutPage .shopping-bag:before {
+    content: "";
+    position: absolute;
+    width: 45px;
+    height: 40px;
+    border: 7px solid #fff;
+    border-bottom: 0;
+    border-radius: 30px 30px 0 0;
+    top: -35px;
+    left: 30px;
+}
+
+#aboutPage .bag-two {
+    background: #ffb36f;
+    height: 175px;
+    transform: rotate(8deg);
+}
+
+#aboutPage .bag-two:before {
+    border-color: #ffb36f;
+}
+
+#aboutPage .bag-symbol {
+    position: absolute;
+    inset: 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 45px;
+}
+
+/* CONTENT PANELS */
+
+#aboutPage .about-panel {
+    background: white;
+    padding: 28px;
+    border-radius: 16px;
+    margin-top: 22px;
+    line-height: 1.8;
+    box-shadow: 0 3px 12px rgba(0,0,0,.035);
+}
+
+#aboutPage .about-panel h2 {
+    font-size: 24px;
+    margin: 0 0 14px;
+    color: #222;
+}
+
+#aboutPage .about-panel p {
+    color: #666;
+    margin: 10px 0;
+    line-height: 1.8;
+}
+
+/* FEATURES */
+
+#aboutPage .section-heading {
+    margin: 30px 0 18px;
+    font-size: 25px;
+}
+
+#aboutPage .feature-grid {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0,1fr));
+    gap: 15px;
+}
+
+#aboutPage .feature-card {
+    background: white;
+    padding: 22px 17px;
+    border-radius: 15px;
+    box-shadow: 0 3px 12px rgba(0,0,0,.04);
+    min-width: 0;
+}
+
+#aboutPage .feature-icon {
+    font-size: 35px;
+}
+
+#aboutPage .feature-card h3 {
+    font-size: 17px;
+    margin: 12px 0 8px;
+}
+
+#aboutPage .feature-card p {
+    color: #777;
+    font-size: 14px;
+    line-height: 1.7;
+    margin: 0;
+}
+
+/* CTA */
+
+#aboutPage .about-cta {
+    margin-top: 22px;
+    padding: 32px 20px;
+    background: #fff0e5;
+    border-radius: 16px;
+    text-align: center;
+}
+
+#aboutPage .about-cta h2 {
+    margin-top: 0;
+}
+
+#aboutPage .about-button {
+    display: inline-block;
+    background: #f85606;
+    color: white;
+    border: none;
+    border-radius: 8px;
+    padding: 13px 23px;
+    font-size: 15px;
+    font-weight: bold;
+    text-decoration: none;
+    cursor: pointer;
+    margin-top: 10px;
+}
+
+#aboutPage .about-button:hover {
+    background: #df4b00;
+}
+
+/* FOOTER */
+
+#aboutPage .about-footer {
+    text-align: center;
+    padding: 25px 10px;
+    color: #888;
+    font-size: 13px;
+}
+
+/* TABLET */
+
+@media(max-width:800px) {
+    #aboutPage .feature-grid {
+        grid-template-columns: repeat(2,minmax(0,1fr));
+    }
+
+    #aboutPage .about-hero {
+        padding: 40px 28px;
+    }
+}
+
+/* MOBILE */
+
+@media(max-width:550px) {
+    #aboutPage {
+        padding: 12px;
+    }
+
+    #aboutPage .about-header {
+        padding: 15px;
+    }
+
+    #aboutPage .about-logo {
+        font-size: 20px;
+    }
+
+    #aboutPage .about-hero {
+        grid-template-columns: 1fr;
+        text-align: center;
+        padding: 38px 20px 25px;
+        min-height: auto;
+        gap: 15px;
+        border-radius: 20px;
+    }
+
+    #aboutPage .hero-content h1 {
+        font-size: 35px;
+    }
+
+    #aboutPage .hero-content p {
+        font-size: 15px;
+    }
+
+    #aboutPage .hero-art {
+        min-height: 180px;
+        margin-top: 15px;
+    }
+
+    #aboutPage .shopping-bag {
+        width: 85px;
+        height: 115px;
+    }
+
+    #aboutPage .bag-two {
+        height: 135px;
+    }
+
+    #aboutPage .bag-symbol {
+        font-size: 35px;
+    }
+
+    #aboutPage .feature-grid {
+        grid-template-columns: 1fr 1fr;
+        gap: 10px;
+    }
+
+    #aboutPage .feature-card {
+        padding: 17px 13px;
+    }
+
+    #aboutPage .about-panel {
+        padding: 21px;
+    }
+
+    #aboutPage .section-heading {
+        font-size: 22px;
+    }
+}
+
+@media(max-width:350px) {
+    #aboutPage .feature-grid {
+        grid-template-columns: 1fr;
+    }
+}
+</style>
+</head>
+
+<body>
+
+<div id="aboutPage">
+<div class="about-container">
+
+    <!-- HEADER -->
+    <header class="about-header">
+        <div class="about-logo">GB Marketplace</div>
+        <a class="back-link" href="index.html">← Back to Home</a>
+    </header>
+
+    <!-- HERO -->
+    <section class="about-hero">
+
+        <div class="hero-content">
+            <span class="hero-label">ABOUT OUR MARKETPLACE</span>
+
+            <h1>About GB Marketplace</h1>
+
+            <p><strong>Your Regional Marketplace for Gilgit-Baltistan</strong></p>
+
+            <p>
+                Connecting local sellers, businesses and customers
+                in one convenient shopping destination.
+            </p>
+        </div>
+
+        <div class="hero-art" aria-hidden="true">
+            <div class="shopping-bag">
+                <div class="bag-symbol">🛍️</div>
+            </div>
+
+            <div class="shopping-bag bag-two">
+                <div class="bag-symbol">🏔️</div>
+            </div>
+        </div>
+
+    </section>
+
+    <!-- WHO WE ARE -->
+    <section class="about-panel">
+        <h2>Who We Are</h2>
+
+        <p>
+            GB Marketplace is a regional e-commerce marketplace
+            concept designed to connect customers and local
+            businesses across Gilgit-Baltistan.
+        </p>
+
+        <p>
+            Our goal is to make it easier for people to discover
+            products, support local sellers and shop from different
+            categories through one convenient digital platform.
+        </p>
+    </section>
+
+    <!-- MISSION -->
+    <section class="about-panel">
+        <h2>Our Mission</h2>
+
+        <p>
+            Our mission is to create more digital opportunities
+            for businesses in Gilgit-Baltistan, help local products
+            reach more customers and make online shopping more
+            accessible throughout the region.
+        </p>
+    </section>
+
+    <!-- FEATURES -->
+    <h2 class="section-heading">What Makes Us Different?</h2>
+
+    <div class="feature-grid">
+
+        <div class="feature-card">
+            <div class="feature-icon">🏔️</div>
+            <h3>Regional Focus</h3>
+            <p>Built around the communities and businesses of Gilgit-Baltistan.</p>
+        </div>
+
+        <div class="feature-card">
+            <div class="feature-icon">🏪</div>
+            <h3>Multiple Sellers</h3>
+            <p>A platform concept where different vendors can offer their products.</p>
+        </div>
+
+        <div class="feature-card">
+            <div class="feature-icon">🛍️</div>
+            <h3>Multiple Categories</h3>
+            <p>Clothing, electronics, grocery, beauty, handicrafts and more.</p>
+        </div>
+
+        <div class="feature-card">
+            <div class="feature-icon">🤝</div>
+            <h3>Local Business Support</h3>
+            <p>Helping regional entrepreneurs participate in digital commerce.</p>
+        </div>
+
+    </div>
+
+    <!-- CATEGORIES -->
+    <section class="about-panel">
+        <h2>Our Product Categories</h2>
+
+        <p>
+            Clothing · Electronics · Grocery · Beauty · Home ·
+            Local Products · Shoes · Mobile Accessories ·
+            Handicrafts · Tourism Products
+        </p>
+    </section>
+
+    <!-- SELLER CTA -->
+    <section class="about-cta">
+        <h2>Are You a Local Business Owner?</h2>
+
+        <p>
+            Join our seller community and explore opportunities
+            to grow your business.
+        </p>
+
+        <a href="seller-register.html" class="about-button">
+            Become a Seller
+        </a>
+    </section>
+
+    <!-- CONTACT -->
+    <section class="about-panel">
+        <h2>Our Location</h2>
+
+        <p>Gilgit-Baltistan, Pakistan</p>
+
+        <p>
+            For questions and assistance, visit our
+            Help & Support page.
+        </p>
+
+        <a href="help.html" class="about-button">
+            Contact Support
+        </a>
+    </section>
+
+    <footer class="about-footer">
+        © 2026 GB Marketplace. All rights reserved.
+    </footer>
+
+</div>
+</div>
+
+</body>
+</html>

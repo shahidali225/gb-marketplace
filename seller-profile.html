@@ -1,0 +1,253 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Shop Profile - GB Marketplace</title>
+
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#f5f6f8;font-family:Arial,sans-serif;color:#222}
+header{background:white;padding:16px 20px;display:flex;justify-content:space-between;align-items:center;box-shadow:0 2px 8px #00000010}
+.brand{color:#f85606;font-size:20px;font-weight:bold}
+header a{color:#f85606;text-decoration:none;font-weight:bold}
+.container{max-width:650px;margin:25px auto;padding:0 15px 30px}
+.box{background:white;padding:23px;border-radius:14px;box-shadow:0 3px 15px #00000008}
+h2{margin-top:0}
+.subtitle{color:#777;font-size:14px;margin-bottom:25px}
+.logo-area{text-align:center;margin-bottom:20px}
+.logo-preview{width:110px;height:110px;border-radius:50%;object-fit:cover;background:#fff0e8;border:3px solid #f85606}
+.logo-placeholder{width:110px;height:110px;border-radius:50%;background:#fff0e8;color:#f85606;display:flex;align-items:center;justify-content:center;margin:auto;font-size:35px;font-weight:bold;border:3px solid #f85606}
+.upload{display:block;margin:12px auto;color:#f85606;font-weight:bold;font-size:13px}
+label{display:block;font-weight:bold;margin:16px 0 7px;font-size:14px}
+input,select,textarea{width:100%;padding:13px;border:1px solid #ddd;border-radius:8px;font-size:15px;background:white}
+textarea{min-height:90px;resize:vertical}
+button{width:100%;padding:15px;border:0;border-radius:9px;background:#f85606;color:white;font-size:16px;font-weight:bold;margin-top:22px;cursor:pointer}
+.back{display:block;text-align:center;margin-top:20px;color:#f85606;text-decoration:none;font-weight:bold}
+#message{text-align:center;margin-top:15px;font-size:14px}
+.note{background:#fff4ec;color:#8a3b0c;padding:12px;border-radius:8px;font-size:12px;line-height:1.6;margin-top:18px}
+</style>
+</head>
+
+<body>
+
+<header>
+  <div class="brand">GB Marketplace</div>
+  <a href="seller-dashboard.html">Dashboard</a>
+</header>
+
+<main class="container">
+<div class="box">
+
+<h2>Shop Profile</h2>
+<p class="subtitle">Manage your business information.</p>
+
+<form id="profileForm">
+
+<div class="logo-area">
+  <div id="logoPlaceholder" class="logo-placeholder">🏪</div>
+  <img id="logoPreview" class="logo-preview" style="display:none" alt="Shop Logo">
+  <label class="upload" for="shopLogo">Upload Shop Logo</label>
+  <input type="file" id="shopLogo" accept="image/*" style="display:none">
+</div>
+
+<label>Shop Name</label>
+<input type="text" id="shopName" required>
+
+<label>Owner Name</label>
+<input type="text" id="ownerName" required>
+
+<label>Business Category</label>
+<select id="category" required>
+<option value="">Select Category</option>
+<option>Clothing</option>
+<option>Electronics</option>
+<option>Grocery</option>
+<option>Beauty</option>
+<option>Home</option>
+<option>Local Products</option>
+<option>Shoes</option>
+<option>Mobile Accessories</option>
+<option>Handicrafts</option>
+<option>Tourism Products</option>
+<option>Other</option>
+</select>
+
+<label>Phone Number</label>
+<input type="tel" id="phone" pattern="03[0-9]{9}" placeholder="03XXXXXXXXX" required>
+
+<label>Shop Email</label>
+<input type="email" id="email" readonly>
+
+<label>District</label>
+<select id="district" required>
+<option value="">Select District</option>
+<option>Skardu</option>
+<option>Gilgit</option>
+<option>Hunza</option>
+<option>Ghizer</option>
+<option>Ghanche</option>
+<option>Shigar</option>
+<option>Kharmang</option>
+<option>Roundu</option>
+<option>Astore</option>
+<option>Diamer</option>
+</select>
+
+<label>Complete Shop Address</label>
+<textarea id="address" required placeholder="Enter shop address"></textarea>
+
+<label>About Your Shop</label>
+<textarea id="about" placeholder="Tell customers about your business"></textarea>
+
+<button type="submit">Save Shop Profile</button>
+
+</form>
+
+<div id="message"></div>
+
+<div class="note">
+Demo version: Shop details are saved on this device. Online seller
+profiles and image storage will be connected through Supabase later.
+</div>
+
+<a href="seller-dashboard.html" class="back">← Back to Dashboard</a>
+
+</div>
+</main>
+
+<script>
+const session = JSON.parse(
+  localStorage.getItem("gb_seller_session") || "null"
+);
+
+if (!session) {
+  alert("Please login first.");
+  window.location.href = "seller-login.html";
+}
+
+let logoData = "";
+
+const sellers = JSON.parse(
+  localStorage.getItem("gb_sellers") || "[]"
+);
+
+const sellerIndex = sellers.findIndex(
+  item => item.email.toLowerCase() === session.email.toLowerCase()
+);
+
+const seller = sellerIndex >= 0 ? sellers[sellerIndex] : null;
+
+const profiles = JSON.parse(
+  localStorage.getItem("gb_seller_profiles") || "{}"
+);
+
+const savedProfile = profiles[session.email] || {};
+
+if (seller) {
+  document.getElementById("shopName").value = seller.shopName || "";
+  document.getElementById("ownerName").value = seller.ownerName || "";
+  document.getElementById("phone").value = seller.phone || "";
+  document.getElementById("category").value = seller.category || "";
+  document.getElementById("district").value = seller.district || "";
+  document.getElementById("address").value = seller.address || "";
+}
+
+document.getElementById("email").value = session.email;
+
+document.getElementById("about").value = savedProfile.about || "";
+logoData = savedProfile.logo || "";
+
+function showLogo() {
+  if (logoData) {
+    document.getElementById("logoPreview").src = logoData;
+    document.getElementById("logoPreview").style.display = "block";
+    document.getElementById("logoPlaceholder").style.display = "none";
+  }
+}
+
+showLogo();
+
+document.getElementById("shopLogo").addEventListener("change", function() {
+  const file = this.files[0];
+  if (!file) return;
+
+  if (!file.type.startsWith("image/")) {
+    alert("Please select a valid image.");
+    this.value = "";
+    return;
+  }
+
+  if (file.size > 5 * 1024 * 1024) {
+    alert("Image must be smaller than 5 MB.");
+    this.value = "";
+    return;
+  }
+
+  const reader = new FileReader();
+
+  reader.onload = function(e) {
+    logoData = e.target.result;
+    showLogo();
+  };
+
+  reader.readAsDataURL(file);
+});
+
+document.getElementById("profileForm").addEventListener("submit", function(e) {
+  e.preventDefault();
+
+  if (!session) return;
+
+  const updated = {
+    shopName: document.getElementById("shopName").value.trim(),
+    ownerName: document.getElementById("ownerName").value.trim(),
+    category: document.getElementById("category").value,
+    phone: document.getElementById("phone").value.trim(),
+    district: document.getElementById("district").value,
+    address: document.getElementById("address").value.trim(),
+    about: document.getElementById("about").value.trim(),
+    logo: logoData
+  };
+
+  try {
+    const currentProfiles = JSON.parse(
+      localStorage.getItem("gb_seller_profiles") || "{}"
+    );
+
+    currentProfiles[session.email] = updated;
+
+    localStorage.setItem(
+      "gb_seller_profiles",
+      JSON.stringify(currentProfiles)
+    );
+
+    if (sellerIndex >= 0) {
+      sellers[sellerIndex] = {
+        ...sellers[sellerIndex],
+        shopName: updated.shopName,
+        ownerName: updated.ownerName,
+        category: updated.category,
+        phone: updated.phone,
+        district: updated.district,
+        address: updated.address
+      };
+
+      localStorage.setItem("gb_sellers", JSON.stringify(sellers));
+    }
+
+    document.getElementById("message").style.color = "green";
+    document.getElementById("message").textContent =
+      "Shop profile updated successfully!";
+
+  } catch(error) {
+    document.getElementById("message").style.color = "red";
+    document.getElementById("message").textContent =
+      "Storage is full. Please use a smaller logo image.";
+  }
+});
+</script>
+
+</body>
+</html>

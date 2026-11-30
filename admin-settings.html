@@ -1,0 +1,224 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Admin Settings - GB Marketplace</title>
+<link rel="stylesheet" href="css/style.css">
+
+<style>
+*{box-sizing:border-box}
+body{margin:0;padding:15px;background:#f5f5f5;font-family:Arial,sans-serif;color:#222}
+.container{max-width:900px;margin:auto}
+.topbar{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap}
+.topbar a{color:#f85606;text-decoration:none;font-weight:bold}
+h1{font-size:25px}
+.panel{background:white;padding:20px;border-radius:12px;margin:18px 0;box-shadow:0 2px 8px #0000000c}
+.form-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:12px}
+label{display:block;font-weight:bold;font-size:14px;margin-top:8px}
+input,select{width:100%;padding:12px;border:1px solid #ddd;border-radius:7px;margin:7px 0 14px}
+button{padding:12px 17px;border:0;border-radius:7px;background:#f85606;color:white;cursor:pointer}
+.reset{background:#eee;color:#333}
+.toggle-row{display:flex;justify-content:space-between;align-items:center;padding:13px 0;border-bottom:1px solid #eee;gap:12px}
+.toggle-row input{width:20px;height:20px;margin:0}
+.actions{display:flex;gap:10px;flex-wrap:wrap}
+.note{font-size:13px;color:#777;line-height:1.5}
+</style>
+</head>
+
+<body>
+<div class="container">
+
+<div class="topbar">
+<h1>Marketplace Settings</h1>
+<a href="admin-dashboard.html">← Admin Dashboard</a>
+</div>
+
+<form id="settingsForm">
+
+<div class="panel">
+<h3>General Information</h3>
+
+<div class="form-grid">
+<div>
+<label>Marketplace Name</label>
+<input id="marketName" required>
+</div>
+
+<div>
+<label>Contact Email</label>
+<input id="contactEmail" type="email">
+</div>
+
+<div>
+<label>Contact Phone</label>
+<input id="contactPhone" type="tel">
+</div>
+
+<div>
+<label>Currency</label>
+<select id="currency">
+<option value="PKR">Pakistani Rupee (PKR)</option>
+</select>
+</div>
+</div>
+
+<label>Marketplace Logo URL</label>
+<input id="logoUrl" type="url" placeholder="https://example.com/logo.png">
+<p class="note">یہ Logo URL محفوظ ہوگا۔ اصل Logo upload بعد میں Storage سے منسلک ہوگا۔</p>
+</div>
+
+<div class="panel">
+<h3>Business Settings</h3>
+
+<div class="form-grid">
+<div>
+<label>Marketplace Commission (%)</label>
+<input id="commission" type="number" min="0" max="100" step="0.1" required>
+</div>
+
+<div>
+<label>Default Delivery Charge (Rs.)</label>
+<input id="deliveryCharge" type="number" min="0" required>
+</div>
+</div>
+</div>
+
+<div class="panel">
+<h3>Marketplace Controls</h3>
+
+<div class="toggle-row">
+<div>
+<strong>Cash on Delivery</strong>
+<div class="note">Allow customers to place COD orders.</div>
+</div>
+<input type="checkbox" id="cod">
+</div>
+
+<div class="toggle-row">
+<div>
+<strong>Seller Registration</strong>
+<div class="note">Allow new vendors to register.</div>
+</div>
+<input type="checkbox" id="sellerRegistration">
+</div>
+
+<div class="toggle-row">
+<div>
+<strong>Customer Registration</strong>
+<div class="note">Allow new customer accounts.</div>
+</div>
+<input type="checkbox" id="customerRegistration">
+</div>
+
+<div class="toggle-row">
+<div>
+<strong>Maintenance Mode</strong>
+<div class="note">Mark the marketplace as under maintenance.</div>
+</div>
+<input type="checkbox" id="maintenance">
+</div>
+</div>
+
+<div class="panel">
+<h3>Save Configuration</h3>
+<p class="note">
+These settings are currently saved in this browser's LocalStorage.
+They are not yet synchronized with other devices.
+</p>
+
+<div class="actions">
+<button type="submit">Save Settings</button>
+<button type="button" class="reset" onclick="resetSettings()">Reset Defaults</button>
+</div>
+</div>
+
+</form>
+</div>
+
+<script>
+if(!localStorage.getItem("gb_admin_session")){
+window.location.href="admin-login.html";
+}
+
+const defaultSettings={
+marketName:"GB Marketplace",
+contactEmail:"",
+contactPhone:"",
+currency:"PKR",
+logoUrl:"",
+commission:10,
+deliveryCharge:150,
+cod:true,
+sellerRegistration:true,
+customerRegistration:true,
+maintenance:false
+};
+
+let settings=JSON.parse(localStorage.getItem("gb_marketplace_settings"))||{};
+
+settings={...defaultSettings,...settings};
+
+function loadSettings(){
+document.getElementById("marketName").value=settings.marketName;
+document.getElementById("contactEmail").value=settings.contactEmail;
+document.getElementById("contactPhone").value=settings.contactPhone;
+document.getElementById("currency").value=settings.currency;
+document.getElementById("logoUrl").value=settings.logoUrl;
+document.getElementById("commission").value=settings.commission;
+document.getElementById("deliveryCharge").value=settings.deliveryCharge;
+document.getElementById("cod").checked=settings.cod;
+document.getElementById("sellerRegistration").checked=settings.sellerRegistration;
+document.getElementById("customerRegistration").checked=settings.customerRegistration;
+document.getElementById("maintenance").checked=settings.maintenance;
+}
+
+document.getElementById("settingsForm").addEventListener("submit",function(e){
+e.preventDefault();
+
+const commission=Number(document.getElementById("commission").value);
+const delivery=Number(document.getElementById("deliveryCharge").value);
+const logo=document.getElementById("logoUrl").value.trim();
+
+if(commission<0||commission>100||delivery<0){
+alert("Please enter valid business settings.");
+return;
+}
+
+settings={
+marketName:document.getElementById("marketName").value.trim(),
+contactEmail:document.getElementById("contactEmail").value.trim(),
+contactPhone:document.getElementById("contactPhone").value.trim(),
+currency:document.getElementById("currency").value,
+logoUrl:logo,
+commission:commission,
+deliveryCharge:delivery,
+cod:document.getElementById("cod").checked,
+sellerRegistration:document.getElementById("sellerRegistration").checked,
+customerRegistration:document.getElementById("customerRegistration").checked,
+maintenance:document.getElementById("maintenance").checked
+};
+
+localStorage.setItem("gb_marketplace_settings",JSON.stringify(settings));
+localStorage.setItem("gb_commission_rate",String(commission));
+
+alert("Marketplace settings saved successfully!");
+});
+
+function resetSettings(){
+if(!confirm("Reset all settings to default values?"))return;
+
+settings={...defaultSettings};
+localStorage.setItem("gb_marketplace_settings",JSON.stringify(settings));
+localStorage.setItem("gb_commission_rate","10");
+
+loadSettings();
+alert("Default settings restored.");
+}
+
+loadSettings();
+</script>
+
+</body>
+</html>

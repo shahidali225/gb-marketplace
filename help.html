@@ -1,0 +1,183 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Help & Support - GB Marketplace</title>
+<link rel="stylesheet" href="css/style.css">
+
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#f5f5f5;font-family:Arial,sans-serif;color:#222}
+.container{max-width:900px;margin:auto;padding:16px}
+.header{display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px}
+.header a{color:#f85606;text-decoration:none;font-weight:bold}
+.hero{background:#f85606;color:white;padding:28px 20px;border-radius:12px;margin:20px 0}
+.hero h1{margin:0 0 10px}
+.panel{background:white;padding:20px;border-radius:12px;margin:15px 0}
+.contact-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:12px}
+.contact{padding:18px;border:1px solid #eee;border-radius:10px}
+.contact h3{margin-top:0}
+button{padding:12px 16px;border:0;border-radius:7px;background:#f85606;color:white;cursor:pointer}
+.faq{padding:15px 0;border-bottom:1px solid #eee}
+.faq:last-child{border:0}
+.faq summary{font-weight:bold;cursor:pointer}
+.faq p{color:#666;line-height:1.6}
+input,textarea{width:100%;padding:12px;border:1px solid #ddd;border-radius:7px;margin:7px 0 14px;font-family:inherit}
+textarea{min-height:110px;resize:vertical}
+.note{font-size:13px;color:#777;line-height:1.5}
+</style>
+</head>
+
+<body>
+<div class="container">
+
+<div class="header">
+<strong>GB Marketplace</strong>
+<a href="index.html">← Back to Home</a>
+</div>
+
+<div class="hero">
+<h1>How Can We Help You?</h1>
+<p>We're here to help with your shopping experience.</p>
+</div>
+
+<div class="panel">
+<h2>Contact Support</h2>
+
+<div class="contact-grid">
+<div class="contact">
+<h3>💬 WhatsApp</h3>
+<p>Chat with our support team.</p>
+<button onclick="contactWhatsApp()">Open WhatsApp</button>
+</div>
+
+<div class="contact">
+<h3>📧 Email</h3>
+<p>Send us your questions.</p>
+<button onclick="contactEmail()">Send Email</button>
+</div>
+</div>
+
+<p class="note">Support contact details will be configured by the marketplace administrator.</p>
+</div>
+
+<div class="panel">
+<h2>Frequently Asked Questions</h2>
+
+<details class="faq">
+<summary>How can I place an order?</summary>
+<p>Find a product, open its details, add it to your cart and complete checkout.</p>
+</details>
+
+<details class="faq">
+<summary>Can I pay with Cash on Delivery?</summary>
+<p>Cash on Delivery is planned as the initial payment method, where available.</p>
+</details>
+
+<details class="faq">
+<summary>How can I track my order?</summary>
+<p>Visit My Orders to check the latest order status available in your account.</p>
+</details>
+
+<details class="faq">
+<summary>How can I cancel an order?</summary>
+<p>Contact the marketplace support team and provide your order number. Cancellation depends on the order status and marketplace policy.</p>
+</details>
+
+<details class="faq">
+<summary>How can I become a seller?</summary>
+<p>Open Seller Registration, submit your shop information and wait for admin approval.</p>
+</details>
+
+<details class="faq">
+<summary>What if I receive a damaged product?</summary>
+<p>Contact support with your order number and details of the issue.</p>
+</details>
+
+<details class="faq">
+<summary>How can I return a product?</summary>
+<p>Return eligibility will depend on the marketplace return policy and product category.</p>
+</details>
+
+</div>
+
+<div class="panel">
+<h2>Send a Support Message</h2>
+
+<form id="supportForm">
+<label>Your Name</label>
+<input id="customerName" required placeholder="Enter your name">
+
+<label>Email Address</label>
+<input id="customerEmail" type="email" required placeholder="Enter your email">
+
+<label>Order Number (Optional)</label>
+<input id="orderId" placeholder="Enter order ID">
+
+<label>Your Message</label>
+<textarea id="message" required placeholder="Describe your problem..."></textarea>
+
+<button type="submit">Send Message</button>
+</form>
+
+<p class="note">Demo mode: this form opens your email app. Messages are not yet stored in an online support system.</p>
+</div>
+
+</div>
+
+<script>
+const settings=JSON.parse(localStorage.getItem("gb_marketplace_settings"))||{};
+
+function contactWhatsApp(){
+const phone=(settings.contactPhone||"").replace(/\D/g,"");
+
+if(!phone){
+alert("WhatsApp support number has not been configured yet.");
+return;
+}
+
+window.open("https://wa.me/"+phone,"_blank");
+}
+
+function contactEmail(){
+const email=settings.contactEmail||"";
+
+if(!email){
+alert("Support email has not been configured yet.");
+return;
+}
+
+location.href="mailto:"+email;
+}
+
+document.getElementById("supportForm").addEventListener("submit",function(e){
+e.preventDefault();
+
+const email=settings.contactEmail||"";
+
+if(!email){
+alert("Please configure the support email in Admin Settings first.");
+return;
+}
+
+const name=document.getElementById("customerName").value.trim();
+const customerEmail=document.getElementById("customerEmail").value.trim();
+const orderId=document.getElementById("orderId").value.trim();
+const message=document.getElementById("message").value.trim();
+
+const subject=encodeURIComponent("GB Marketplace Support Request");
+const body=encodeURIComponent(
+"Name: "+name+
+"\nCustomer Email: "+customerEmail+
+"\nOrder ID: "+orderId+
+"\n\nMessage:\n"+message
+);
+
+location.href="mailto:"+email+"?subject="+subject+"&body="+body;
+});
+</script>
+
+</body>
+</html>

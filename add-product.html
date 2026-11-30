@@ -1,0 +1,332 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Add Product - GB Marketplace</title>
+
+  <style>
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      background: #f5f6f8;
+      font-family: Arial, sans-serif;
+      color: #222;
+    }
+
+    header {
+      background: white;
+      padding: 17px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      box-shadow: 0 2px 8px #00000010;
+    }
+
+    .brand {
+      color: #f85606;
+      font-weight: bold;
+      font-size: 20px;
+    }
+
+    header a {
+      color: #f85606;
+      text-decoration: none;
+      font-weight: bold;
+    }
+
+    .container {
+      max-width: 650px;
+      margin: 25px auto;
+      padding: 0 15px 35px;
+    }
+
+    .form-box {
+      background: white;
+      padding: 23px;
+      border-radius: 14px;
+      box-shadow: 0 3px 15px #00000008;
+    }
+
+    h2 { margin-top: 0; }
+
+    .subtitle {
+      color: #777;
+      font-size: 14px;
+      margin-bottom: 25px;
+    }
+
+    label {
+      display: block;
+      font-weight: bold;
+      margin: 17px 0 7px;
+      font-size: 14px;
+    }
+
+    input, select, textarea {
+      width: 100%;
+      padding: 13px;
+      border: 1px solid #ddd;
+      border-radius: 8px;
+      font-size: 15px;
+      background: white;
+    }
+
+    textarea {
+      min-height: 100px;
+      resize: vertical;
+    }
+
+    .upload-box {
+      border: 2px dashed #f85606;
+      border-radius: 10px;
+      padding: 20px;
+      text-align: center;
+      background: #fff8f4;
+    }
+
+    .upload-box input {
+      border: none;
+      padding: 10px 0;
+    }
+
+    #preview {
+      width: 100%;
+      max-height: 220px;
+      object-fit: contain;
+      display: none;
+      margin-top: 12px;
+      border-radius: 8px;
+    }
+
+    button {
+      width: 100%;
+      border: none;
+      padding: 15px;
+      background: #f85606;
+      color: white;
+      font-size: 16px;
+      font-weight: bold;
+      border-radius: 9px;
+      margin-top: 24px;
+      cursor: pointer;
+    }
+
+    #message {
+      text-align: center;
+      margin-top: 15px;
+      font-size: 14px;
+    }
+
+    .back {
+      display: block;
+      text-align: center;
+      margin-top: 20px;
+      color: #f85606;
+      text-decoration: none;
+      font-weight: bold;
+    }
+
+    .note {
+      background: #fff4ec;
+      color: #8a3b0c;
+      padding: 13px;
+      border-radius: 8px;
+      font-size: 12px;
+      line-height: 1.6;
+      margin-top: 20px;
+    }
+  </style>
+</head>
+
+<body>
+
+<header>
+  <div class="brand">GB Marketplace</div>
+  <a href="seller-dashboard.html">Dashboard</a>
+</header>
+
+<main class="container">
+
+  <div class="form-box">
+
+    <h2>Add New Product</h2>
+    <p class="subtitle">Add a product to your online shop.</p>
+
+    <form id="productForm">
+
+      <label>Product Name</label>
+      <input type="text" id="productName"
+        placeholder="e.g. Organic Apricot Oil" required>
+
+      <label>Product Category</label>
+      <select id="category" required>
+        <option value="">Select Category</option>
+        <option>Clothing</option>
+        <option>Electronics</option>
+        <option>Grocery</option>
+        <option>Beauty</option>
+        <option>Home</option>
+        <option>Local Products</option>
+        <option>Shoes</option>
+        <option>Mobile Accessories</option>
+        <option>Handicrafts</option>
+        <option>Tourism Products</option>
+        <option>Other</option>
+      </select>
+
+      <label>Product Price (Rs.)</label>
+      <input type="number" id="price"
+        placeholder="Enter price" min="1" required>
+
+      <label>Discount Price (Rs.) - Optional</label>
+      <input type="number" id="discountPrice"
+        placeholder="Enter discount price" min="0">
+
+      <label>Available Stock</label>
+      <input type="number" id="stock"
+        placeholder="Enter stock quantity" min="0" required>
+
+      <label>Product Description</label>
+      <textarea id="description"
+        placeholder="Describe your product..." required></textarea>
+
+      <label>Product Image</label>
+      <div class="upload-box">
+        <p>📷 Select Product Image</p>
+        <input type="file" id="productImage"
+          accept="image/*" required>
+        <img id="preview" alt="Product Preview">
+      </div>
+
+      <button type="submit">Save Product</button>
+
+    </form>
+
+    <div id="message"></div>
+
+    <div class="note">
+      Demo mode: Products and images are currently saved on this device.
+      Real online product storage will be connected through Supabase later.
+    </div>
+
+    <a href="seller-dashboard.html" class="back">
+      ← Back to Seller Dashboard
+    </a>
+
+  </div>
+
+</main>
+
+<script>
+  const session = JSON.parse(
+    localStorage.getItem("gb_seller_session") || "null"
+  );
+
+  if (!session) {
+    alert("Please login first.");
+    window.location.href = "seller-login.html";
+  }
+
+  let selectedImage = "";
+
+  const imageInput = document.getElementById("productImage");
+  const preview = document.getElementById("preview");
+
+  imageInput.addEventListener("change", function() {
+    const file = this.files[0];
+
+    if (!file) return;
+
+    if (!file.type.startsWith("image/")) {
+      alert("Please select a valid image.");
+      this.value = "";
+      return;
+    }
+
+    if (file.size > 5 * 1024 * 1024) {
+      alert("Image must be smaller than 5 MB.");
+      this.value = "";
+      return;
+    }
+
+    const reader = new FileReader();
+
+    reader.onload = function(e) {
+      selectedImage = e.target.result;
+      preview.src = selectedImage;
+      preview.style.display = "block";
+    };
+
+    reader.readAsDataURL(file);
+  });
+
+  document.getElementById("productForm")
+    .addEventListener("submit", function(e) {
+
+      e.preventDefault();
+
+      if (!session) return;
+
+      if (!selectedImage) {
+        alert("Please select a product image.");
+        return;
+      }
+
+      const price = Number(document.getElementById("price").value);
+      const discount = Number(document.getElementById("discountPrice").value || 0);
+      const stock = Number(document.getElementById("stock").value);
+
+      if (price <= 0 || stock < 0 || discount < 0 || discount >= price && discount !== 0) {
+        alert("Please enter valid price, discount and stock values.");
+        return;
+      }
+
+      const product = {
+        id: "GBP" + Date.now(),
+        sellerEmail: session.email,
+        name: document.getElementById("productName").value.trim(),
+        category: document.getElementById("category").value,
+        price: price,
+        discountPrice: discount,
+        stock: stock,
+        description: document.getElementById("description").value.trim(),
+        image: selectedImage,
+        status: "Pending Review",
+        createdAt: new Date().toISOString()
+      };
+
+      let products = JSON.parse(
+        localStorage.getItem("gb_seller_products") || "[]"
+      );
+
+      products.push(product);
+
+      try {
+        localStorage.setItem(
+          "gb_seller_products",
+          JSON.stringify(products)
+        );
+
+        document.getElementById("message").style.color = "green";
+        document.getElementById("message").textContent =
+          "Product saved successfully! It is pending admin review.";
+
+        document.getElementById("productForm").reset();
+        preview.style.display = "none";
+        preview.src = "";
+        selectedImage = "";
+
+      } catch (error) {
+        document.getElementById("message").style.color = "red";
+        document.getElementById("message").textContent =
+          "Storage is full. Please use a smaller image.";
+      }
+
+    });
+</script>
+
+</body>
+</html>

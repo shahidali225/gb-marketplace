@@ -1,0 +1,156 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Product Details - GB Marketplace</title>
+<link rel="stylesheet" href="css/style.css">
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#f5f5f5;font-family:Arial,sans-serif;color:#222}
+.container{max-width:1100px;margin:20px auto;padding:15px}
+.back{color:#f85606;text-decoration:none;font-weight:bold}
+.product{display:grid;grid-template-columns:1fr 1fr;gap:25px;background:white;padding:20px;border-radius:12px;margin-top:20px}
+.image-box{background:#f8f8f8;border-radius:10px;min-height:300px;display:flex;align-items:center;justify-content:center}
+.image-box img{width:100%;max-height:450px;object-fit:contain}
+.details h1{font-size:25px}
+.price{font-size:28px;color:#f85606;font-weight:bold;margin:15px 0}
+.old-price{text-decoration:line-through;color:#888;font-size:16px;margin-left:8px}
+.info{padding:12px 0;border-bottom:1px solid #eee}
+.quantity{display:flex;align-items:center;gap:12px;margin:20px 0}
+.quantity button{width:38px;height:38px;border:1px solid #ddd;background:white;border-radius:7px;font-size:20px}
+.quantity input{width:55px;text-align:center;padding:10px;border:1px solid #ddd;border-radius:7px}
+.add{width:100%;padding:15px;background:#f85606;color:white;border:0;border-radius:8px;font-size:16px;font-weight:bold}
+.description{background:white;padding:20px;border-radius:12px;margin-top:20px;line-height:1.7}
+.error{text-align:center;padding:50px;background:white;border-radius:12px}
+@media(max-width:700px){.product{grid-template-columns:1fr}.image-box{min-height:250px}}
+</style>
+</head>
+<body>
+<div class="container">
+<a href="index.html" class="back">← Back to Marketplace</a>
+<div id="productArea"></div>
+</div>
+
+<script>
+const params=new URLSearchParams(location.search);
+const productId=params.get("id");
+
+const sellerProducts=JSON.parse(localStorage.getItem("gb_seller_products"))||[];
+
+const demoProducts=[
+{id:1,name:"Smartphone",price:25000,category:"Electronics",description:"Quality smartphone.",stock:10},
+{id:2,name:"Travel Backpack",price:3500,category:"Tourism Products",description:"Travel backpack for everyday use.",stock:15},
+{id:3,name:"Local Honey",price:1800,category:"Local Products",description:"Traditional local honey.",stock:20}
+];
+
+let allProducts=[...demoProducts,...sellerProducts];
+
+let product=allProducts.find(p=>String(p.id)===String(productId));
+
+const area=document.getElementById("productArea");
+
+function safe(value){
+return String(value??"").replace(/[&<>"']/g,c=>({
+"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#039;"
+})[c]);
+}
+
+function imageSource(value){
+if(!value)return "";
+if(/^https?:\/\//i.test(value)||/^data:image\//i.test(value)){
+return value;
+}
+return "";
+}
+
+function render(){
+if(!product||product.status==="Rejected"||product.status==="Pending Review"){
+area.innerHTML='<div class="error"><h2>Product Not Available</h2><a href="index.html">Return to Marketplace</a></div>';
+return;
+}
+
+const price=Number(product.discountPrice||product.price||0);
+const original=Number(product.price||0);
+const stock=Number(product.stock||0);
+const image=imageSource(product.image);
+
+area.innerHTML=`
+<div class="product">
+<div class="image-box">
+${image?`<img src="${image}" alt="${safe(product.name)}">`:"<h2>📦 Product Image</h2>"}
+</div>
+<div class="details">
+<div class="info">${safe(product.category||"Product")}</div>
+<h1>${safe(product.name)}</h1>
+<div class="price">
+Rs. ${price.toLocaleString("en-PK")}
+${original>price?`<span class="old-price">Rs. ${original.toLocaleString("en-PK")}</span>`:""}
+</div>
+<div class="info">Availability: ${stock>0?"In Stock":"Out of Stock"}</div>
+<div class="info">Seller: ${safe(product.shopName||product.sellerEmail||"GB Marketplace Seller")}</div>
+<div class="quantity">
+<strong>Quantity:</strong>
+<button onclick="changeQty(-1)">−</button>
+<input type="number" id="quantity" value="1" min="1" max="${stock}">
+<button onclick="changeQty(1)">+</button>
+</div>
+<button class="add" onclick="addToCart()" ${stock<1?"disabled":""}>
+${stock>0?"Add to Cart":"Out of Stock"}
+</button>
+</div>
+</div>
+<div class="description">
+<h2>Product Description</h2>
+<p>${safe(product.description||"No description available.")}</p>
+</div>`;
+}
+
+function changeQty(amount){
+const input=document.getElementById("quantity");
+if(!input)return;
+const max=Number(product.stock||0);
+let value=Number(input.value)||1;
+value=Math.max(1,Math.min(max,value+amount));
+input.value=value;
+}
+
+function addToCart(){
+const quantityInput=document.getElementById("quantity");
+const quantity=Number(quantityInput.value);
+
+if(!Number.isInteger(quantity)||quantity<1||quantity>Number(product.stock||0)){
+alert("Please select a valid quantity.");
+return;
+}
+
+let cart=JSON.parse(localStorage.getItem("gb_cart"))||[];
+
+const existing=cart.find(item=>String(item.id)===String(product.id));
+
+if(existing){
+if(Number(existing.quantity||1)+quantity>Number(product.stock||0)){
+alert("Not enough stock available.");
+return;
+}
+existing.quantity=Number(existing.quantity||1)+quantity;
+}else{
+cart.push({
+id:product.id,
+name:product.name,
+price:Number(product.discountPrice||product.price||0),
+image:product.image||"",
+quantity:quantity,
+sellerEmail:product.sellerEmail||""
+});
+}
+
+localStorage.setItem("gb_cart",JSON.stringify(cart));
+alert("Product added to cart!");
+}
+
+render();
+</script>
+</body>
+</html>

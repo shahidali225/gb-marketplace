@@ -1,0 +1,223 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Seller Management - GB Marketplace</title>
+<link rel="stylesheet" href="css/style.css">
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#f5f6fa;color:#222;font-family:Arial,sans-serif}
+header{background:#222;color:white;padding:16px 20px;display:flex;justify-content:space-between;align-items:center}
+header h2{margin:0;font-size:20px}
+header span{color:#ff7b36}
+.container{max-width:1100px;margin:auto;padding:20px}
+.back{color:#f85606;text-decoration:none;font-weight:bold}
+h1{margin-bottom:5px}
+.subtitle{color:#777;margin-top:5px}
+.filters{display:flex;gap:10px;flex-wrap:wrap;margin:20px 0}
+.filters button{padding:10px 15px;border:1px solid #ddd;background:white;border-radius:7px;cursor:pointer}
+.filters button.active{background:#f85606;color:white;border-color:#f85606}
+.seller-list{display:grid;gap:15px}
+.seller-card{background:white;border:1px solid #eee;border-radius:12px;padding:18px}
+.seller-top{display:flex;justify-content:space-between;gap:10px;align-items:center}
+.seller-card h3{margin:0 0 7px}
+.seller-info{display:grid;grid-template-columns:repeat(2,1fr);gap:10px;margin:15px 0;font-size:14px}
+.seller-info p{margin:0;color:#555;overflow-wrap:anywhere}
+.status{display:inline-block;padding:6px 10px;border-radius:20px;font-size:12px;font-weight:bold}
+.pending{background:#fff1d6;color:#946000}
+.approved{background:#e2f6e9;color:#137333}
+.rejected{background:#fde8e7;color:#c5221f}
+.actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}
+.actions button{padding:10px 14px;border:0;border-radius:7px;color:white;cursor:pointer}
+.approve{background:#188038}
+.reject{background:#d93025}
+.view{background:#555}
+.empty{text-align:center;padding:35px;background:white;border-radius:10px;color:#777}
+@media(max-width:550px){.container{padding:14px}.seller-info{grid-template-columns:1fr}.seller-top{align-items:flex-start;flex-direction:column}}
+</style>
+</head>
+<body>
+
+<header>
+  <h2>GB <span>Marketplace</span></h2>
+  <a href="admin-dashboard.html" style="color:white;text-decoration:none">Dashboard</a>
+</header>
+
+<main class="container">
+
+<a href="admin-dashboard.html" class="back">← Back to Dashboard</a>
+
+<h1>Seller Management</h1>
+<p class="subtitle">Review and manage marketplace seller registrations.</p>
+
+<div class="filters">
+  <button class="active" onclick="filterSellers('All',this)">All Sellers</button>
+  <button onclick="filterSellers('Pending Approval',this)">Pending</button>
+  <button onclick="filterSellers('Approved',this)">Approved</button>
+  <button onclick="filterSellers('Rejected',this)">Rejected</button>
+</div>
+
+<div id="sellerList" class="seller-list"></div>
+
+</main>
+
+<script>
+const session = JSON.parse(
+  localStorage.getItem("gb_admin_session") || "null"
+);
+
+if (!session || !session.email) {
+  window.location.href = "admin-login.html";
+}
+
+let currentFilter = "All";
+
+function getSellers() {
+  try {
+    return JSON.parse(localStorage.getItem("gb_sellers") || "[]");
+  } catch {
+    return [];
+  }
+}
+
+function saveSellers(sellers) {
+  localStorage.setItem("gb_sellers", JSON.stringify(sellers));
+}
+
+function safe(value) {
+  return String(value ?? "").replace(/[&<>"']/g, char => ({
+    "&":"&amp;",
+    "<":"&lt;",
+    ">":"&gt;",
+    '"':"&quot;",
+    "'":"&#39;"
+  })[char]);
+}
+
+function filterSellers(status, button) {
+  currentFilter = status;
+
+  document.querySelectorAll(".filters button")
+    .forEach(btn => btn.classList.remove("active"));
+
+  button.classList.add("active");
+  renderSellers();
+}
+
+function renderSellers() {
+  const sellers = getSellers();
+  const list = document.getElementById("sellerList");
+
+  const filtered = currentFilter === "All"
+    ? sellers
+    : sellers.filter(seller =>
+        (seller.status || "Pending Approval") === currentFilter
+      );
+
+  if (!filtered.length) {
+    list.innerHTML = '<div class="empty">No sellers found in this section.</div>';
+    return;
+  }
+
+  list.innerHTML = filtered.map(seller => {
+    const status = seller.status || "Pending Approval";
+
+    const statusClass =
+      status === "Approved" ? "approved" :
+      status === "Rejected" ? "rejected" : "pending";
+
+    const email = safe(seller.email);
+
+    return `
+      <div class="seller-card">
+        <div class="seller-top">
+          <div>
+            <h3>${safe(seller.shopName || "Unnamed Shop")}</h3>
+            <p>${safe(seller.ownerName || "Owner not provided")}</p>
+          </div>
+          <span class="status ${statusClass}">${safe(status)}</span>
+        </div>
+
+        <div class="seller-info">
+          <p><strong>Email:</strong> ${email}</p>
+          <p><strong>Phone:</strong> ${safe(seller.phone || "-")}</p>
+          <p><strong>Category:</strong> ${safe(seller.category || "-")}</p>
+          <p><strong>District:</strong> ${safe(seller.district || "-")}</p>
+          <p><strong>Address:</strong> ${safe(seller.address || "-")}</p>
+          <p><strong>Registered:</strong> ${safe(seller.registeredAt || "-")}</p>
+        </div>
+
+        <div class="actions">
+          <button class="view" onclick="viewSeller('${encodeURIComponent(email)}')">View Details</button>
+
+          ${status !== "Approved" ? `
+            <button class="approve" onclick="updateSeller('${encodeURIComponent(email)}','Approved')">
+              Approve
+            </button>` : ""}
+
+          ${status !== "Rejected" ? `
+            <button class="reject" onclick="updateSeller('${encodeURIComponent(email)}','Rejected')">
+              Reject
+            </button>` : ""}
+        </div>
+      </div>
+    `;
+  }).join("");
+}
+
+function updateSeller(encodedEmail, newStatus) {
+  const email = decodeURIComponent(encodedEmail);
+
+  const message = newStatus === "Approved"
+    ? "Approve this seller?"
+    : "Reject this seller?";
+
+  if (!confirm(message)) return;
+
+  const sellers = getSellers();
+
+  const index = sellers.findIndex(
+    seller => seller.email.toLowerCase() === email.toLowerCase()
+  );
+
+  if (index === -1) {
+    alert("Seller not found.");
+    return;
+  }
+
+  sellers[index].status = newStatus;
+  sellers[index].statusUpdatedAt = new Date().toISOString();
+
+  saveSellers(sellers);
+
+  alert("Seller status updated: " + newStatus);
+  renderSellers();
+}
+
+function viewSeller(encodedEmail) {
+  const email = decodeURIComponent(encodedEmail);
+  const seller = getSellers().find(
+    item => item.email.toLowerCase() === email.toLowerCase()
+  );
+
+  if (!seller) return;
+
+  alert(
+    "Shop: " + (seller.shopName || "-") +
+    "\nOwner: " + (seller.ownerName || "-") +
+    "\nEmail: " + (seller.email || "-") +
+    "\nPhone: " + (seller.phone || "-") +
+    "\nCategory: " + (seller.category || "-") +
+    "\nDistrict: " + (seller.district || "-") +
+    "\nAddress: " + (seller.address || "-") +
+    "\nStatus: " + (seller.status || "Pending Approval")
+  );
+}
+
+renderSellers();
+</script>
+
+</body>
+</html>

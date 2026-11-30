@@ -1,0 +1,200 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#f85606">
+<meta name="description" content="Shop online across Gilgit-Baltistan with GB Marketplace.">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="GB Market">
+
+<title>GB Marketplace | Online Shopping</title>
+
+<link rel="stylesheet" href="css/style.css">
+<link rel="manifest" href="manifest.json">
+</head>
+
+<body>
+
+<header class="header">
+    <div class="top-bar">
+        <div class="logo">
+    <img src="assets/icon-192.png" alt="GB Marketplace Logo">
+    <span>GB Marketplace</span>
+</div>
+        <button class="location-btn">📍 Gilgit-Baltistan</button>
+    </div>
+
+    <div class="search-area">
+        <input type="search" placeholder="Search products, shops...">
+        <button class="search-btn">⌕</button>
+    </div>
+</header>
+
+<main>
+
+    <section class="hero">
+        <div class="hero-content">
+            <span class="hero-tag">WELCOME TO GB MARKETPLACE</span>
+            <h1>Shop Everything<br>In One Place.</h1>
+            <p>Discover amazing products from local shops across Gilgit-Baltistan.</p>
+            <button class="shop-btn">Explore Now →</button>
+        </div>
+    </section>
+
+    <section class="section">
+        <div class="section-heading">
+            <h2>Shop by Category</h2>
+            <a href="categories.html">View All</a>
+        </div>
+
+        <div class="category-grid">
+            <div class="category-card"><span>👕</span><p>Clothing</p></div>
+            <div class="category-card"><span>📱</span><p>Electronics</p></div>
+            <div class="category-card"><span>🛒</span><p>Grocery</p></div>
+            <div class="category-card"><span>💄</span><p>Beauty</p></div>
+            <div class="category-card"><span>🏠</span><p>Home</p></div>
+            <div class="category-card"><span>🍯</span><p>Local Products</p></div>
+            <div class="category-card"><span>👟</span><p>Shoes</p></div>
+            <div class="category-card"><span>🎧</span><p>Accessories</p></div>
+            <div class="category-card"><span>🧶</span><p>Handicrafts</p></div>
+            <div class="category-card"><span>🏕️</span><p>Tourism Products</p></div>
+        </div>
+    </section>
+
+    <section class="section">
+        <div class="section-heading">
+            <h2>⚡ Flash Sale</h2>
+            <a href="search.html">View All</a>
+        </div>
+
+        <div class="sale-banner">
+            <h2>Special Deals Are Here!</h2>
+            <p>Discover exciting offers from local sellers.</p>
+        </div>
+    </section>
+
+    <section class="section">
+        <div class="section-heading">
+            <h2>Featured Products</h2>
+            <a href="search.html">View All</a>
+        </div>
+
+        <div class="product-grid">
+
+            <article class="product-card">
+                <div class="product-image">📱</div>
+                <div class="product-info">
+                    <h3>Smartphone</h3>
+                    <p class="price">Rs. 25,000</p>
+                    <p class="rating">⭐ 4.8</p>
+                    <button class="add-btn" data-product-id="1">Add to Cart</button>
+                </div>
+            </article>
+
+            <article class="product-card">
+                <div class="product-image">🎒</div>
+                <div class="product-info">
+                    <h3>Travel Backpack</h3>
+                    <p class="price">Rs. 3,500</p>
+                    <p class="rating">⭐ 4.7</p>
+                    <button class="add-btn" data-product-id="2">Add to Cart</button>
+                </div>
+            </article>
+
+            <article class="product-card">
+                <div class="product-image">🍯</div>
+                <div class="product-info">
+                    <h3>Local Honey</h3>
+                    <p class="price">Rs. 1,200</p>
+                    <p class="rating">⭐ 4.9</p>
+                    <button class="add-btn" data-product-id="3">Add to Cart</button>
+                </div>
+            </article>
+
+            <article class="product-card">
+                <div class="product-image">👟</div>
+                <div class="product-info">
+                    <h3>Casual Shoes</h3>
+                    <p class="price">Rs. 4,000</p>
+                    <p class="rating">⭐ 4.6</p>
+                    <button class="add-btn" data-product-id="4">Add to Cart</button>
+                </div>
+            </article>
+
+        </div>
+    </section>
+
+    <section class="section">
+        <div class="section-heading">
+            <h2>Made in Gilgit-Baltistan</h2>
+            <a href="search.html">Explore</a>
+        </div>
+
+        <div class="local-banner">
+            <h2>Support Local Businesses ❤️</h2>
+            <p>Discover authentic products from our beautiful region.</p>
+        </div>
+    </section>
+
+    <section class="section">
+        <div class="section-heading">
+            <h2>Popular Shops</h2>
+            <a href="search.html">View All</a>
+        </div>
+
+        <div class="shop-placeholder">
+            🏪
+            <h3>Discover Local Shops</h3>
+            <p>Find trusted sellers near you.</p>
+        </div>
+    </section>
+
+</main>
+
+<!-- BOTTOM NAVIGATION -->
+<nav class="bottom-nav">
+
+    <a href="index.html" class="active">
+        🏠
+        <span>Home</span>
+    </a>
+
+    <a href="categories.html">
+        ▦
+        <span>Categories</span>
+    </a>
+
+    <a href="cart.html">
+        🛒
+        <span id="bottomCartLabel">Cart</span>
+    </a>
+
+    <a href="orders.html">
+        📦
+        <span>Orders</span>
+    </a>
+
+    <a href="account.html">
+        👤
+        <span>Account</span>
+    </a>
+
+</nav>
+
+<script src="js/app.js"></script>
+
+<script>
+if ("serviceWorker" in navigator) {
+    window.addEventListener("load", () => {
+        navigator.serviceWorker.register("./sw.js")
+            .then(() => console.log("GB Marketplace PWA Ready!"))
+            .catch(error => console.error("Service Worker Error:", error));
+    });
+}
+</script>
+
+</body>
+</html>

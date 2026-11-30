@@ -1,0 +1,480 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>My Account - GB Marketplace</title>
+  <link rel="stylesheet" href="css/style.css">
+
+  <style>
+    .account-page {
+      max-width: 750px;
+      margin: 25px auto 100px;
+      padding: 15px;
+    }
+
+    .profile-card {
+      background: white;
+      padding: 25px;
+      border-radius: 15px;
+      text-align: center;
+      box-shadow: 0 2px 12px #00000010;
+      margin: 20px 0;
+    }
+
+    .avatar {
+      width: 85px;
+      height: 85px;
+      border-radius: 50%;
+      background: #fff0e7;
+      color: #f85606;
+      display: grid;
+      place-items: center;
+      font-size: 35px;
+      font-weight: bold;
+      margin: 0 auto 12px;
+      cursor: pointer;
+      overflow: hidden;
+      position: relative;
+    }
+
+    .avatar img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      border-radius: 50%;
+    }
+
+    .account-menu {
+      background: white;
+      border-radius: 13px;
+      overflow: hidden;
+      box-shadow: 0 2px 12px #00000010;
+    }
+
+    .account-menu a,
+    .account-menu button {
+      display: block;
+      width: 100%;
+      padding: 17px;
+      text-align: left;
+      border: none;
+      border-bottom: 1px solid #eee;
+      background: white;
+      text-decoration: none;
+      color: #333;
+      font-size: 15px;
+      cursor: pointer;
+    }
+
+    .account-menu a:last-child {
+      border-bottom: none;
+    }
+
+    .account-menu a span {
+      float: right;
+      color: #999;
+    }
+
+    .edit-card {
+      background: white;
+      padding: 20px;
+      border-radius: 13px;
+      margin-top: 20px;
+    }
+
+    .edit-card label {
+      display: block;
+      font-weight: bold;
+      margin: 13px 0 6px;
+    }
+
+    .edit-card input,
+    .edit-card select {
+      width: 100%;
+      padding: 12px;
+      border: 1px solid #ddd;
+      border-radius: 8px;
+      font-size: 15px;
+      box-sizing: border-box;
+    }
+
+    .save-btn {
+      width: 100%;
+      padding: 14px;
+      background: #f85606;
+      color: white;
+      border: none;
+      border-radius: 8px;
+      margin-top: 18px;
+      font-size: 16px;
+      font-weight: bold;
+      cursor: pointer;
+    }
+
+    .message {
+      color: #16833b;
+      margin-top: 12px;
+    }
+    .account-header {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin-bottom: 25px;
+  background: #f85606;
+  padding: 12px 16px;
+  border-radius: 10px;
+}
+
+.account-header img {
+  width: 45px;
+  height: 45px;
+  object-fit: contain;
+  border-radius: 10px;
+}
+
+.account-header span {
+  color: white;
+  font-size: 22px;
+  font-weight: bold;
+}
+
+.account-header a {
+  text-decoration: none;
+}
+  </style>
+</head>
+
+<body>
+
+  <main class="account-page">
+    <div class="account-header">
+  <a href="index.html">
+    <img src="assets/icon-192.png" alt="GB Marketplace Logo">
+  </a>
+  <span>GB Marketplace</span>
+    </div>
+
+    <h1>My Account</h1>
+    <p>Manage your GB Marketplace account.</p>
+
+    <section class="profile-card">
+
+      <!-- Click Profile Icon to Upload Picture -->
+      <div class="avatar"
+           id="avatar"
+           onclick="document.getElementById('imageUpload').click()"
+           title="Change Profile Picture">
+
+        <img id="profileImage"
+             src=""
+             alt="Profile Picture"
+             style="display:none;">
+
+        <span id="avatarLetter">G</span>
+
+      </div>
+
+      <input type="file"
+             id="imageUpload"
+             accept="image/*"
+             hidden>
+
+      <h2 id="displayName">Guest Customer</h2>
+      <p id="displayPhone">No mobile number added</p>
+
+    </section>
+
+    <section class="account-menu">
+
+      <a href="orders.html">
+        📦 My Orders <span>›</span>
+      </a>
+
+      <a href="cart.html">
+        🛒 My Cart <span>›</span>
+      </a>
+
+      <a href="#profileForm">
+        👤 Edit Profile <span>›</span>
+      </a>
+
+      <a href="#profileForm">
+        📍 Delivery Information <span>›</span>
+      </a>
+
+      <button id="languageButton" type="button">
+        🌐 Language: <span id="languageText">English</span>
+      </button>
+
+      <button id="logoutButton" type="button">
+        🚪 Clear Local Profile
+      </button>
+
+    </section>
+
+    <section class="edit-card" id="profileForm">
+
+      <h2>Edit Profile</h2>
+
+      <form id="accountForm">
+
+        <label>Full Name</label>
+        <input
+          type="text"
+          id="fullName"
+          placeholder="Enter your name"
+          required
+        >
+
+        <label>Mobile Number</label>
+        <input
+          type="tel"
+          id="phone"
+          placeholder="03XXXXXXXXX"
+          pattern="03[0-9]{9}"
+          maxlength="11"
+          required
+        >
+
+        <label>District</label>
+        <select id="district" required>
+          <option value="">Select District</option>
+          <option>Skardu</option>
+          <option>Gilgit</option>
+          <option>Hunza</option>
+          <option>Ghizer</option>
+          <option>Ghanche</option>
+          <option>Shigar</option>
+          <option>Kharmang</option>
+          <option>Astore</option>
+          <option>Diamer</option>
+          <option>Other</option>
+        </select>
+
+        <label>Full Address</label>
+        <input
+          type="text"
+          id="address"
+          placeholder="Village, street, house number"
+        >
+
+        <button class="save-btn" type="submit">
+          Save Profile
+        </button>
+
+        <p class="message" id="message"></p>
+
+      </form>
+
+    </section>
+
+  </main>
+
+<script>
+  const form = document.getElementById("accountForm");
+
+  const fields = {
+    name: document.getElementById("fullName"),
+    phone: document.getElementById("phone"),
+    district: document.getElementById("district"),
+    address: document.getElementById("address")
+  };
+
+  const imageUpload = document.getElementById("imageUpload");
+  const profileImage = document.getElementById("profileImage");
+  const avatarLetter = document.getElementById("avatarLetter");
+
+  // Load customer profile
+  function getProfile() {
+    try {
+      return JSON.parse(
+        localStorage.getItem("gb_customer") || "{}"
+      );
+    } catch {
+      return {};
+    }
+  }
+
+  // Show profile information
+  function showProfile() {
+    const profile = getProfile();
+
+    fields.name.value = profile.name || "";
+    fields.phone.value = profile.phone || "";
+    fields.district.value = profile.district || "";
+    fields.address.value = profile.address || "";
+
+    document.getElementById("displayName").textContent =
+      profile.name || "Guest Customer";
+
+    document.getElementById("displayPhone").textContent =
+      profile.phone || "No mobile number added";
+
+    avatarLetter.textContent =
+      profile.name ? profile.name.charAt(0).toUpperCase() : "G";
+
+    showPicture();
+  }
+
+  // Show saved profile picture
+  function showPicture() {
+    const savedImage = localStorage.getItem("gb_profile_picture");
+
+    if (savedImage) {
+      profileImage.src = savedImage;
+      profileImage.style.display = "block";
+      avatarLetter.style.display = "none";
+    } else {
+      profileImage.removeAttribute("src");
+      profileImage.style.display = "none";
+      avatarLetter.style.display = "block";
+    }
+  }
+
+  // Upload profile picture
+  imageUpload.addEventListener("change", function() {
+
+    const file = this.files[0];
+
+    if (!file) return;
+
+    if (!file.type.startsWith("image/")) {
+      alert("Please select a valid image.");
+      this.value = "";
+      return;
+    }
+
+    if (file.size > 5 * 1024 * 1024) {
+      alert("Please select an image smaller than 5 MB.");
+      this.value = "";
+      return;
+    }
+
+    const reader = new FileReader();
+
+    reader.onload = function(event) {
+
+      const image = new Image();
+
+      image.onload = function() {
+
+        const canvas = document.createElement("canvas");
+        const size = 300;
+
+        canvas.width = size;
+        canvas.height = size;
+
+        const ctx = canvas.getContext("2d");
+
+        const cropSize = Math.min(
+          image.width,
+          image.height
+        );
+
+        ctx.drawImage(
+          image,
+          (image.width - cropSize) / 2,
+          (image.height - cropSize) / 2,
+          cropSize,
+          cropSize,
+          0,
+          0,
+          size,
+          size
+        );
+
+        const compressedImage = canvas.toDataURL(
+          "image/jpeg",
+          0.75
+        );
+
+        try {
+          localStorage.setItem(
+            "gb_profile_picture",
+            compressedImage
+          );
+
+          showPicture();
+
+        } catch (error) {
+          alert("Storage full. Please clear some space or choose another picture.");
+        }
+      };
+
+      image.onerror = function() {
+        alert("Unable to load this picture.");
+      };
+
+      image.src = event.target.result;
+    };
+
+    reader.readAsDataURL(file);
+  });
+
+  // Save customer profile
+  form.addEventListener("submit", function(event) {
+
+    event.preventDefault();
+
+    if (!form.reportValidity()) return;
+
+    const profile = {
+      name: fields.name.value.trim(),
+      phone: fields.phone.value.trim(),
+      district: fields.district.value,
+      address: fields.address.value.trim()
+    };
+
+    localStorage.setItem(
+      "gb_customer",
+      JSON.stringify(profile)
+    );
+
+    document.getElementById("message").textContent =
+      "Profile saved successfully!";
+
+    showProfile();
+  });
+
+  // Language selection
+  document.getElementById("languageButton")
+    .addEventListener("click", function() {
+
+      const current =
+        localStorage.getItem("gb_language") || "English";
+
+      const next =
+        current === "English" ? "اردو" : "English";
+
+      localStorage.setItem("gb_language", next);
+
+      document.getElementById("languageText").textContent = next;
+    });
+
+  // Clear local profile
+  document.getElementById("logoutButton")
+    .addEventListener("click", function() {
+
+      if (confirm("Clear your saved local profile? Your orders and profile picture will remain saved.")) {
+
+        localStorage.removeItem("gb_customer");
+
+        showProfile();
+
+        document.getElementById("message").textContent =
+          "Local profile cleared.";
+      }
+    });
+
+  document.getElementById("languageText").textContent =
+    localStorage.getItem("gb_language") || "English";
+
+  // Initial load
+  showProfile();
+
+</script>
+
+</body>
+</html>

@@ -1,0 +1,255 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Seller Registration - GB Marketplace</title>
+  <link rel="stylesheet" href="css/style.css">
+
+  <style>
+    body {
+      margin: 0;
+      padding: 20px;
+      background: #f5f5f5;
+      font-family: Arial, sans-serif;
+    }
+
+    .register-box {
+      max-width: 500px;
+      margin: 20px auto;
+      background: white;
+      padding: 25px;
+      border-radius: 15px;
+      box-shadow: 0 5px 25px rgba(0,0,0,.08);
+    }
+
+    .logo {
+      text-align: center;
+      color: #f85606;
+      font-size: 26px;
+      font-weight: bold;
+    }
+
+    h2 {
+      text-align: center;
+      color: #222;
+    }
+
+    .subtitle {
+      text-align: center;
+      color: #777;
+      margin-bottom: 25px;
+    }
+
+    label {
+      display: block;
+      margin: 15px 0 7px;
+      font-weight: bold;
+      color: #333;
+    }
+
+    input, select, textarea {
+      width: 100%;
+      padding: 13px;
+      border: 1px solid #ddd;
+      border-radius: 8px;
+      box-sizing: border-box;
+      font-size: 15px;
+      background: white;
+    }
+
+    textarea {
+      resize: vertical;
+      min-height: 80px;
+    }
+
+    button {
+      width: 100%;
+      padding: 15px;
+      margin-top: 22px;
+      border: none;
+      border-radius: 9px;
+      background: #f85606;
+      color: white;
+      font-size: 16px;
+      font-weight: bold;
+      cursor: pointer;
+    }
+
+    .links {
+      text-align: center;
+      margin-top: 20px;
+      line-height: 2;
+    }
+
+    a {
+      color: #f85606;
+      text-decoration: none;
+      font-weight: bold;
+    }
+
+    .note {
+      background: #fff4ec;
+      padding: 12px;
+      border-radius: 8px;
+      color: #8a3b0c;
+      font-size: 12px;
+      line-height: 1.6;
+      margin-top: 18px;
+    }
+
+    #message {
+      text-align: center;
+      margin-top: 15px;
+      font-size: 14px;
+    }
+  </style>
+</head>
+
+<body>
+
+  <div class="register-box">
+
+    <div class="logo">GB Marketplace</div>
+    <h2>Create Seller Account</h2>
+    <p class="subtitle">Start selling across Gilgit-Baltistan</p>
+
+    <form id="registerForm">
+
+      <label>Owner Full Name</label>
+      <input type="text" id="ownerName"
+        placeholder="Enter your full name" required>
+
+      <label>Shop Name</label>
+      <input type="text" id="shopName"
+        placeholder="Enter your shop name" required>
+
+      <label>Email Address</label>
+      <input type="email" id="email"
+        placeholder="Enter your email" required>
+
+      <label>Mobile Number</label>
+      <input type="tel" id="phone"
+        placeholder="03XXXXXXXXX"
+        pattern="03[0-9]{9}" required>
+
+      <label>Business Category</label>
+      <select id="category" required>
+        <option value="">Select Business Category</option>
+        <option>Clothing</option>
+        <option>Electronics</option>
+        <option>Grocery</option>
+        <option>Beauty</option>
+        <option>Home</option>
+        <option>Local Products</option>
+        <option>Shoes</option>
+        <option>Mobile Accessories</option>
+        <option>Handicrafts</option>
+        <option>Tourism Products</option>
+        <option>Other</option>
+      </select>
+
+      <label>District</label>
+      <select id="district" required>
+        <option value="">Select District</option>
+        <option>Skardu</option>
+        <option>Gilgit</option>
+        <option>Hunza</option>
+        <option>Ghizer</option>
+        <option>Ghanche</option>
+        <option>Shigar</option>
+        <option>Kharmang</option>
+        <option>Astore</option>
+        <option>Diamer</option>
+        <option>Roundu</option>
+      </select>
+
+      <label>Shop Address</label>
+      <textarea id="address"
+        placeholder="Enter complete shop address" required></textarea>
+
+      <label>Create Password</label>
+      <input type="password" id="password"
+        placeholder="At least 6 characters"
+        minlength="6" required>
+
+      <button type="submit">Register as Seller</button>
+
+    </form>
+
+    <div id="message"></div>
+
+    <div class="links">
+      Already have an account?
+      <a href="seller-login.html">Login</a>
+      <br>
+      <a href="index.html">← Back to Marketplace</a>
+    </div>
+
+    <div class="note">
+      <strong>Demo Registration:</strong> This form currently saves
+      registration details on this device only. Real account creation,
+      password security and admin approval will be connected through
+      Supabase later. Do not use a real password in this demo.
+    </div>
+
+  </div>
+
+  <script>
+    document.getElementById("registerForm")
+      .addEventListener("submit", function(e) {
+
+        e.preventDefault();
+
+        const seller = {
+          ownerName: document.getElementById("ownerName").value.trim(),
+          shopName: document.getElementById("shopName").value.trim(),
+          email: document.getElementById("email").value.trim(),
+          phone: document.getElementById("phone").value.trim(),
+          category: document.getElementById("category").value,
+          district: document.getElementById("district").value,
+          address: document.getElementById("address").value.trim(),
+          status: "Pending Approval",
+          registeredAt: new Date().toISOString()
+        };
+
+        const password = document.getElementById("password").value;
+
+        if (password.length < 6) {
+          document.getElementById("message").style.color = "red";
+          document.getElementById("message").textContent =
+            "Password must be at least 6 characters.";
+          return;
+        }
+
+        let sellers = JSON.parse(
+          localStorage.getItem("gb_sellers") || "[]"
+        );
+
+        const exists = sellers.some(
+          item => item.email.toLowerCase() === seller.email.toLowerCase()
+        );
+
+        if (exists) {
+          document.getElementById("message").style.color = "red";
+          document.getElementById("message").textContent =
+            "This email is already registered on this device.";
+          return;
+        }
+
+        sellers.push(seller);
+
+        localStorage.setItem("gb_sellers", JSON.stringify(sellers));
+
+        document.getElementById("message").style.color = "green";
+        document.getElementById("message").textContent =
+          "Demo registration successful! Your account is pending approval.";
+
+        document.getElementById("registerForm").reset();
+
+      });
+  </script>
+
+</body>
+</html>

@@ -1,0 +1,343 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Checkout - GB Marketplace</title>
+  <link rel="stylesheet" href="css/style.css">
+
+  <style>
+    .checkout-page {
+      max-width: 850px;
+      margin: 25px auto 100px;
+      padding: 15px;
+    }
+
+    .checkout-card {
+      background: white;
+      padding: 22px;
+      border-radius: 14px;
+      margin-bottom: 18px;
+      box-shadow: 0 2px 12px #0000000d;
+    }
+
+    .checkout-card h2 {
+      font-size: 19px;
+      margin-bottom: 18px;
+    }
+
+    .checkout-form label {
+      display: block;
+      font-weight: 600;
+      margin: 14px 0 7px;
+    }
+
+    .checkout-form input,
+    .checkout-form textarea,
+    .checkout-form select {
+      width: 100%;
+      padding: 13px;
+      border: 1px solid #ddd;
+      border-radius: 8px;
+      font-size: 15px;
+      background: white;
+    }
+
+    .checkout-form textarea {
+      min-height: 90px;
+      resize: vertical;
+    }
+
+    .order-item {
+      display: flex;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 12px 0;
+      border-bottom: 1px solid #eee;
+    }
+
+    .total-row {
+      display: flex;
+      justify-content: space-between;
+      margin-top: 12px;
+    }
+
+    .place-order {
+      width: 100%;
+      background: #f85606;
+      color: white;
+      border: none;
+      padding: 15px;
+      border-radius: 9px;
+      font-size: 16px;
+      font-weight: bold;
+      margin-top: 18px;
+      cursor: pointer;
+    }
+
+    .success-box {
+      display: none;
+      background: #e9f8ed;
+      padding: 25px;
+      border-radius: 12px;
+      text-align: center;
+    }
+
+    .success-box h2 {
+      color: #16833b;
+    }
+
+    .success-box a {
+      display: inline-block;
+      margin-top: 15px;
+      background: #f85606;
+      color: white;
+      padding: 12px 20px;
+      border-radius: 8px;
+      text-decoration: none;
+    }
+        .success-box a {
+      display: inline-block;
+      margin-top: 15px;
+      background: #f85606;
+      color: white;
+      padding: 12px 20px;
+      border-radius: 8px;
+      text-decoration: none;
+    }
+
+    /* YAHAN CHECKOUT HEADER CSS PASTE KAREIN */
+
+    .checkout-header {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      margin-bottom: 25px;
+      background: #f85606;
+      padding: 12px 16px;
+      border-radius: 10px;
+    }
+
+    .checkout-header img {
+      width: 45px;
+      height: 45px;
+      object-fit: contain;
+      border-radius: 10px;
+    }
+
+    .checkout-header span {
+      color: white;
+      font-size: 22px;
+      font-weight: bold;
+    }
+
+    .checkout-header a {
+      text-decoration: none;
+    }
+
+  </style>
+
+</head>
+
+<body>
+
+  <div class="checkout-page">
+    <div class="checkout-header">
+  <a href="index.html">
+    <img src="assets/icon-192.png" alt="GB Marketplace Logo">
+  </a>
+  <span>GB Marketplace</span>
+    </div>
+
+    <h1>Checkout</h1>
+    <p>Complete your delivery information.</p>
+
+    <div id="checkoutContent">
+
+      <form id="checkoutForm" class="checkout-form">
+
+        <div class="checkout-card">
+          <h2>Delivery Information</h2>
+
+          <label>Full Name</label>
+          <input
+            type="text"
+            id="customerName"
+            placeholder="Enter your full name"
+            required
+          >
+
+          <label>Mobile Number</label>
+          <input
+            type="tel"
+            id="customerPhone"
+            placeholder="03XXXXXXXXX"
+            pattern="03[0-9]{9}"
+            maxlength="11"
+            required
+          >
+
+          <label>District / City</label>
+          <select id="district" required>
+            <option value="">Select your district</option>
+            <option>Skardu</option>
+            <option>Gilgit</option>
+            <option>Hunza</option>
+            <option>Ghizer</option>
+            <option>Ghanche</option>
+            <option>Shigar</option>
+            <option>Kharmang</option>
+            <option>Astore</option>
+            <option>Diamer</option>
+            <option>Other</option>
+          </select>
+
+          <label>Full Delivery Address</label>
+          <textarea
+            id="deliveryAddress"
+            placeholder="Village, street, house number..."
+            required
+          ></textarea>
+        </div>
+
+        <div class="checkout-card">
+          <h2>Order Summary</h2>
+
+          <div id="orderItems"></div>
+
+          <div class="total-row">
+            <span>Subtotal</span>
+            <strong id="subtotal">Rs. 0</strong>
+          </div>
+
+          <div class="total-row">
+            <span>Delivery</span>
+            <strong>Calculated later</strong>
+          </div>
+
+          <div class="total-row">
+            <strong>Total</strong>
+            <strong id="total">Rs. 0</strong>
+          </div>
+        </div>
+
+        <div class="checkout-card">
+          <h2>Payment Method</h2>
+
+          <label>
+            <input type="radio" name="payment" value="Cash on Delivery" checked>
+            Cash on Delivery (COD)
+          </label>
+
+          <p style="color:#777;font-size:13px;margin-top:10px;">
+            Pay when your order arrives.
+          </p>
+        </div>
+
+        <button type="submit" class="place-order">
+          Place Order
+        </button>
+
+      </form>
+    </div>
+
+    <div class="success-box" id="successBox">
+      <h2>Order Placed Successfully!</h2>
+      <p>Thank you for shopping with GB Marketplace.</p>
+      <p>Your Order ID:</p>
+      <strong id="orderNumber"></strong>
+      <br>
+      <a href="index.html">Continue Shopping</a>
+    </div>
+
+  </div>
+
+<script>
+  const cart = JSON.parse(localStorage.getItem("gb_cart") || "[]");
+
+  const orderItems = document.getElementById("orderItems");
+  const subtotalElement = document.getElementById("subtotal");
+  const totalElement = document.getElementById("total");
+  const checkoutForm = document.getElementById("checkoutForm");
+
+  let subtotal = 0;
+
+  function showCart() {
+    orderItems.textContent = "";
+    subtotal = 0;
+
+    if (!cart.length) {
+      document.getElementById("checkoutContent").innerHTML =
+        '<div class="checkout-card"><h2>Your cart is empty.</h2><a href="index.html">Continue Shopping</a></div>';
+      return;
+    }
+
+    cart.forEach(item => {
+      const quantity = Number(item.quantity) || 1;
+      const price = Number(item.price) || 0;
+      const lineTotal = price * quantity;
+
+      subtotal += lineTotal;
+
+      const row = document.createElement("div");
+      row.className = "order-item";
+
+      const name = document.createElement("span");
+      name.textContent = (item.name || "Product") + " × " + quantity;
+
+      const priceText = document.createElement("strong");
+      priceText.textContent = "Rs. " + lineTotal.toLocaleString();
+
+      row.append(name, priceText);
+      orderItems.appendChild(row);
+    });
+
+    subtotalElement.textContent = "Rs. " + subtotal.toLocaleString();
+    totalElement.textContent = "Rs. " + subtotal.toLocaleString();
+  }
+
+  showCart();
+
+  checkoutForm.addEventListener("submit", function(event) {
+    event.preventDefault();
+
+    if (!cart.length) {
+      alert("Your cart is empty.");
+      return;
+    }
+
+    if (!checkoutForm.reportValidity()) return;
+
+    const orderId = "GB" + Date.now();
+
+    const order = {
+      id: orderId,
+      customer: {
+        name: document.getElementById("customerName").value.trim(),
+        phone: document.getElementById("customerPhone").value.trim(),
+        district: document.getElementById("district").value,
+        address: document.getElementById("deliveryAddress").value.trim()
+      },
+      items: cart,
+      subtotal: subtotal,
+      total: subtotal,
+      payment: "Cash on Delivery",
+      status: "Pending",
+      createdAt: new Date().toISOString()
+    };
+
+    const orders = JSON.parse(localStorage.getItem("gb_orders") || "[]");
+    orders.push(order);
+
+    localStorage.setItem("gb_orders", JSON.stringify(orders));
+    localStorage.removeItem("gb_cart");
+
+    document.getElementById("checkoutContent").style.display = "none";
+    document.getElementById("successBox").style.display = "block";
+    document.getElementById("orderNumber").textContent = orderId;
+  });
+</script>
+
+</body>
+</html>

@@ -1,0 +1,261 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Payments & Commission - GB Marketplace</title>
+<link rel="stylesheet" href="css/style.css">
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#f5f6fa;color:#222;font-family:Arial,sans-serif}
+header{background:#222;color:white;padding:16px 20px;display:flex;justify-content:space-between;align-items:center}
+header h2{margin:0;font-size:20px}
+header span{color:#ff7b36}
+.container{max-width:1100px;margin:auto;padding:20px}
+.back{color:#f85606;text-decoration:none;font-weight:bold}
+.subtitle{color:#777}
+.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:13px;margin:22px 0}
+.stat{background:white;padding:19px;border:1px solid #eee;border-radius:10px}
+.stat p{margin:0 0 9px;color:#777;font-size:13px}
+.stat h2{margin:0;color:#f85606;font-size:23px}
+.panel{background:white;padding:20px;border:1px solid #eee;border-radius:12px;margin-bottom:20px}
+.panel h2{margin-top:0}
+.commission-form{display:flex;gap:12px;flex-wrap:wrap;align-items:end}
+.commission-form label{display:block;font-weight:bold;margin-bottom:7px}
+.commission-form input{padding:12px;border:1px solid #ddd;border-radius:8px;width:140px}
+.commission-form button{padding:12px 18px;background:#f85606;color:white;border:0;border-radius:8px;cursor:pointer}
+.note{background:#fff4e9;color:#8a4600;padding:13px;border-radius:8px;font-size:13px;line-height:1.6;margin-top:15px}
+.table-wrap{overflow-x:auto}
+table{width:100%;border-collapse:collapse;min-width:650px}
+th,td{text-align:left;padding:13px;border-bottom:1px solid #eee;font-size:14px}
+th{background:#f8f8f8}
+.badge{padding:5px 9px;border-radius:20px;background:#e2f6e9;color:#137333;font-size:12px}
+.empty{text-align:center;padding:25px;color:#777}
+@media(max-width:650px){.container{padding:14px}.stats{grid-template-columns:repeat(2,1fr)}}
+</style>
+</head>
+<body>
+
+<header>
+<h2>GB <span>Marketplace</span></h2>
+<a href="admin-dashboard.html" style="color:white;text-decoration:none">Dashboard</a>
+</header>
+
+<main class="container">
+
+<a href="admin-dashboard.html" class="back">← Back to Dashboard</a>
+
+<h1>Payments & Commission</h1>
+<p class="subtitle">Monitor marketplace sales and calculate seller commissions.</p>
+
+<div class="stats">
+
+<div class="stat">
+<p>Total Order Sales</p>
+<h2 id="totalSales">Rs. 0</h2>
+</div>
+
+<div class="stat">
+<p>Delivered Sales</p>
+<h2 id="deliveredSales">Rs. 0</h2>
+</div>
+
+<div class="stat">
+<p>Pending Order Value</p>
+<h2 id="pendingSales">Rs. 0</h2>
+</div>
+
+<div class="stat">
+<p>Estimated Commission</p>
+<h2 id="commissionAmount">Rs. 0</h2>
+</div>
+
+<div class="stat">
+<p>Estimated Seller Earnings</p>
+<h2 id="sellerEarnings">Rs. 0</h2>
+</div>
+
+<div class="stat">
+<p>Total Orders</p>
+<h2 id="totalOrders">0</h2>
+</div>
+
+</div>
+
+<section class="panel">
+
+<h2>Marketplace Commission</h2>
+
+<form id="commissionForm" class="commission-form">
+
+<div>
+<label for="commissionRate">Commission Rate (%)</label>
+<input type="number" id="commissionRate" min="0" max="100" step="0.1" required>
+</div>
+
+<button type="submit">Save Commission</button>
+
+</form>
+
+<div class="note">
+Commission is calculated on delivered order totals in this demo.
+These are estimates only, not actual collected fees or withdrawable balances.
+</div>
+
+<p id="saveMessage"></p>
+
+</section>
+
+<section class="panel">
+
+<h2>Payment & Order Records</h2>
+
+<div class="table-wrap">
+<table>
+<thead>
+<tr>
+<th>Order ID</th>
+<th>Customer</th>
+<th>Order Value</th>
+<th>Commission</th>
+<th>Seller Earnings</th>
+<th>Status</th>
+</tr>
+</thead>
+<tbody id="paymentRecords"></tbody>
+</table>
+</div>
+
+</section>
+
+</main>
+
+<script>
+const session=JSON.parse(
+localStorage.getItem("gb_admin_session")||"null"
+);
+
+if(!session||!session.email){
+window.location.href="admin-login.html";
+}
+
+function getOrders(){
+try{
+return JSON.parse(localStorage.getItem("gb_orders")||"[]");
+}catch{
+return [];
+}
+}
+
+function getCommissionRate(){
+const rate=Number(localStorage.getItem("gb_commission_rate"));
+return Number.isFinite(rate)&&rate>=0&&rate<=100?rate:10;
+}
+
+function money(value){
+return "Rs. "+Number(value||0).toLocaleString("en-PK",{
+maximumFractionDigits:2
+});
+}
+
+function safe(value){
+return String(value??"").replace(/[&<>"']/g,char=>({
+"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"
+})[char]);
+}
+
+function orderTotal(order){
+return Number(order.total||order.totalAmount||0);
+}
+
+function loadPayments(){
+
+const orders=getOrders();
+const rate=getCommissionRate();
+
+let total=0;
+let delivered=0;
+let pending=0;
+
+orders.forEach(order=>{
+
+const amount=orderTotal(order);
+total+=amount;
+
+if(order.status==="Delivered"){
+delivered+=amount;
+}else if(!["Cancelled"].includes(order.status)){
+pending+=amount;
+}
+
+});
+
+const commission=delivered*rate/100;
+const earnings=delivered-commission;
+
+document.getElementById("totalSales").textContent=money(total);
+document.getElementById("deliveredSales").textContent=money(delivered);
+document.getElementById("pendingSales").textContent=money(pending);
+document.getElementById("commissionAmount").textContent=money(commission);
+document.getElementById("sellerEarnings").textContent=money(earnings);
+document.getElementById("totalOrders").textContent=orders.length;
+
+document.getElementById("commissionRate").value=rate;
+
+const tbody=document.getElementById("paymentRecords");
+
+if(!orders.length){
+tbody.innerHTML='<tr><td colspan="6" class="empty">No payment records available.</td></tr>';
+return;
+}
+
+tbody.innerHTML=orders.map(order=>{
+
+const amount=orderTotal(order);
+const orderCommission=order.status==="Delivered"?amount*rate/100:0;
+const sellerEarning=order.status==="Delivered"?amount-orderCommission:0;
+
+return `
+<tr>
+<td>${safe(order.id||order.orderId||"N/A")}</td>
+<td>${safe(order.customer||order.customerName||order.name||"Customer")}</td>
+<td>${money(amount)}</td>
+<td>${money(orderCommission)}</td>
+<td>${money(sellerEarning)}</td>
+<td><span class="badge">${safe(order.status||"Pending")}</span></td>
+</tr>
+`;
+
+}).join("");
+
+}
+
+document.getElementById("commissionForm")
+.addEventListener("submit",function(e){
+
+e.preventDefault();
+
+const rate=Number(document.getElementById("commissionRate").value);
+
+if(!Number.isFinite(rate)||rate<0||rate>100){
+alert("Commission must be between 0 and 100.");
+return;
+}
+
+localStorage.setItem("gb_commission_rate",String(rate));
+
+document.getElementById("saveMessage").textContent=
+"Commission rate saved successfully.";
+
+document.getElementById("saveMessage").style.color="green";
+
+loadPayments();
+
+});
+
+loadPayments();
+</script>
+
+</body>
+</html>

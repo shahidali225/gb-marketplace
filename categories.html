@@ -1,0 +1,109 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>All Categories - GB Marketplace</title>
+<link rel="stylesheet" href="css/style.css">
+
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#f5f5f5;font-family:Arial,sans-serif;color:#222}
+.container{max-width:1100px;margin:auto;padding:16px}
+.header{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap}
+.header a{color:#f85606;text-decoration:none;font-weight:bold}
+.intro{background:#fff;padding:22px;border-radius:12px;margin:20px 0}
+.intro h1{margin:0 0 8px}
+.intro p{color:#777;margin:0}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(145px,1fr));gap:14px}
+.category{background:white;border-radius:12px;padding:20px 12px;text-align:center;box-shadow:0 2px 8px #0000000c;cursor:pointer;border:1px solid transparent;transition:.2s}
+.category:active{transform:scale(.97)}
+.category:hover{border-color:#f85606}
+.icon{font-size:38px;margin-bottom:12px}
+.category h3{font-size:15px;margin:5px 0}
+.count{font-size:12px;color:#888}
+</style>
+</head>
+
+<body>
+<div class="container">
+
+<div class="header">
+<strong>GB Marketplace</strong>
+<a href="index.html">← Back to Home</a>
+</div>
+
+<div class="intro">
+<h1>Shop by Categories</h1>
+<p>Explore products from across Gilgit-Baltistan.</p>
+</div>
+
+<div class="grid" id="categoriesGrid"></div>
+
+</div>
+
+<script>
+const defaultCategories=[
+{name:"Clothing",icon:"👕"},
+{name:"Electronics",icon:"📱"},
+{name:"Grocery",icon:"🛒"},
+{name:"Beauty",icon:"💄"},
+{name:"Home",icon:"🏠"},
+{name:"Local Products",icon:"🍯"},
+{name:"Shoes",icon:"👟"},
+{name:"Mobile Accessories",icon:"🎧"},
+{name:"Handicrafts",icon:"🏺"},
+{name:"Tourism Products",icon:"🏔️"}
+];
+
+const sellerProducts=JSON.parse(localStorage.getItem("gb_seller_products"))||[];
+const demoProducts=[
+{name:"Smartphone",category:"Electronics"},
+{name:"Travel Backpack",category:"Tourism Products"},
+{name:"Local Honey",category:"Local Products"}
+];
+
+const products=[
+...demoProducts,
+...sellerProducts.filter(p=>p.status==="Approved")
+];
+
+let savedCategories=JSON.parse(localStorage.getItem("gb_categories"))||[];
+
+let categories=defaultCategories.map(item=>{
+const saved=savedCategories.find(c=>c.name===item.name);
+return saved?{...item,...saved}:item;
+});
+
+categories=categories.filter(c=>c.active!==false);
+
+function safe(value){
+return String(value??"").replace(/[&<>"']/g,c=>({
+"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#039;"
+})[c]);
+}
+
+function render(){
+const grid=document.getElementById("categoriesGrid");
+
+grid.innerHTML=categories.map(category=>{
+const count=products.filter(p=>p.category===category.name).length;
+
+return `
+<div class="category" onclick="openCategory('${encodeURIComponent(category.name)}')">
+<div class="icon">${safe(category.icon||"📦")}</div>
+<h3>${safe(category.name)}</h3>
+<div class="count">${count} Products</div>
+</div>`;
+}).join("");
+}
+
+function openCategory(name){
+location.href="search.html?category="+name;
+}
+
+render();
+</script>
+</body>
+</html>

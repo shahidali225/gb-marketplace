@@ -1,0 +1,203 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Product Management - GB Marketplace</title>
+<link rel="stylesheet" href="css/style.css">
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#f5f6fa;color:#222;font-family:Arial,sans-serif}
+header{background:#222;color:white;padding:16px 20px;display:flex;justify-content:space-between;align-items:center}
+header h2{margin:0;font-size:20px}
+header span{color:#ff7b36}
+.container{max-width:1100px;margin:auto;padding:20px}
+.back{color:#f85606;text-decoration:none;font-weight:bold}
+.subtitle{color:#777}
+.filters{display:flex;gap:8px;flex-wrap:wrap;margin:20px 0}
+.filters button{padding:10px 14px;border:1px solid #ddd;background:white;border-radius:7px;cursor:pointer}
+.filters button.active{background:#f85606;color:white;border-color:#f85606}
+.product-list{display:grid;grid-template-columns:repeat(2,1fr);gap:15px}
+.product-card{background:white;border:1px solid #eee;border-radius:12px;padding:15px;min-width:0}
+.product-image{width:100%;height:170px;object-fit:contain;background:#f8f8f8;border-radius:8px}
+.product-card h3{margin:12px 0 6px}
+.product-info{font-size:14px;color:#666;line-height:1.8;overflow-wrap:anywhere}
+.status{display:inline-block;padding:6px 10px;border-radius:20px;font-size:12px;font-weight:bold}
+.pending{background:#fff1d6;color:#946000}
+.approved{background:#e2f6e9;color:#137333}
+.rejected{background:#fde8e7;color:#c5221f}
+.actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}
+.actions button{padding:9px 12px;border:0;border-radius:7px;color:white;cursor:pointer}
+.approve{background:#188038}
+.reject{background:#d93025}
+.delete{background:#555}
+.empty{text-align:center;background:white;padding:35px;border-radius:10px;color:#777;grid-column:1/-1}
+@media(max-width:650px){.product-list{grid-template-columns:1fr}.container{padding:14px}}
+</style>
+</head>
+<body>
+
+<header>
+<h2>GB <span>Marketplace</span></h2>
+<a href="admin-dashboard.html" style="color:white;text-decoration:none">Dashboard</a>
+</header>
+
+<main class="container">
+
+<a href="admin-dashboard.html" class="back">← Back to Dashboard</a>
+
+<h1>Product Management</h1>
+<p class="subtitle">Review, approve and manage seller products.</p>
+
+<div class="filters">
+<button class="active" onclick="filterProducts('All',this)">All Products</button>
+<button onclick="filterProducts('Pending Review',this)">Pending</button>
+<button onclick="filterProducts('Approved',this)">Approved</button>
+<button onclick="filterProducts('Rejected',this)">Rejected</button>
+</div>
+
+<div id="productList" class="product-list"></div>
+
+</main>
+
+<script>
+const session = JSON.parse(
+localStorage.getItem("gb_admin_session") || "null"
+);
+
+if(!session || !session.email){
+window.location.href="admin-login.html";
+}
+
+let currentFilter="All";
+
+function getProducts(){
+try{
+return JSON.parse(localStorage.getItem("gb_seller_products")||"[]");
+}catch{
+return [];
+}
+}
+
+function saveProducts(products){
+localStorage.setItem("gb_seller_products",JSON.stringify(products));
+}
+
+function safe(value){
+return String(value ?? "").replace(/[&<>"']/g,char=>({
+"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"
+})[char]);
+}
+
+function filterProducts(status,button){
+currentFilter=status;
+document.querySelectorAll(".filters button")
+.forEach(btn=>btn.classList.remove("active"));
+button.classList.add("active");
+renderProducts();
+}
+
+function renderProducts(){
+
+const products=getProducts();
+const list=document.getElementById("productList");
+
+const filtered=currentFilter==="All"
+?products
+:products.filter(product=>
+(product.status||"Pending Review")===currentFilter
+);
+
+if(!filtered.length){
+list.innerHTML='<div class="empty">No products found.</div>';
+return;
+}
+
+list.innerHTML=filtered.map(product=>{
+
+const status=product.status||"Pending Review";
+
+const statusClass=
+status==="Approved"?"approved":
+status==="Rejected"?"rejected":"pending";
+
+const image=product.image
+?`<img class="product-image" src="${safe(product.image)}" alt="${safe(product.name)}">`
+:'<div class="product-image" style="display:grid;place-items:center;color:#999">No Image</div>';
+
+return `
+<div class="product-card">
+${image}
+
+<h3>${safe(product.name||"Unnamed Product")}</h3>
+
+<span class="status ${statusClass}">${safe(status)}</span>
+
+<div class="product-info">
+<strong>Seller:</strong> ${safe(product.sellerEmail||"-")}<br>
+<strong>Category:</strong> ${safe(product.category||"-")}<br>
+<strong>Price:</strong> Rs. ${safe(product.price||0)}<br>
+<strong>Discount Price:</strong> Rs. ${safe(product.discountPrice||"-")}<br>
+<strong>Stock:</strong> ${safe(product.stock??0)}<br>
+<strong>Description:</strong> ${safe(product.description||"-")}
+</div>
+
+<div class="actions">
+
+${status!=="Approved"?`
+<button class="approve" onclick="updateProduct('${product.id}','Approved')">Approve</button>
+`:""}
+
+${status!=="Rejected"?`
+<button class="reject" onclick="updateProduct('${product.id}','Rejected')">Reject</button>
+`:""}
+
+<button class="delete" onclick="deleteProduct('${product.id}')">Delete</button>
+
+</div>
+</div>
+`;
+}).join("");
+}
+
+function updateProduct(id,status){
+
+if(!confirm("Change product status to "+status+"?"))return;
+
+const products=getProducts();
+const product=products.find(item=>String(item.id)===String(id));
+
+if(!product){
+alert("Product not found.");
+return;
+}
+
+product.status=status;
+product.statusUpdatedAt=new Date().toISOString();
+
+saveProducts(products);
+renderProducts();
+
+alert("Product status updated.");
+}
+
+function deleteProduct(id){
+
+if(!confirm("Are you sure you want to permanently delete this product?"))return;
+
+const products=getProducts().filter(
+item=>String(item.id)!==String(id)
+);
+
+saveProducts(products);
+renderProducts();
+
+alert("Product deleted.");
+}
+
+renderProducts();
+</script>
+
+</body>
+</html>

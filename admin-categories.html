@@ -1,0 +1,275 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Category Management - GB Marketplace</title>
+<link rel="stylesheet" href="css/style.css">
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#f5f6fa;color:#222;font-family:Arial,sans-serif}
+header{background:#222;color:white;padding:16px 20px;display:flex;justify-content:space-between;align-items:center}
+header h2{margin:0;font-size:20px}
+header span{color:#ff7b36}
+.container{max-width:1000px;margin:auto;padding:20px}
+.back{color:#f85606;text-decoration:none;font-weight:bold}
+.subtitle{color:#777}
+.panel{background:white;border:1px solid #eee;border-radius:12px;padding:20px;margin:20px 0}
+.panel h2{margin-top:0}
+.form-row{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.form-group{margin-bottom:14px}
+.form-group label{display:block;font-weight:bold;margin-bottom:7px}
+.form-group input,.form-group select{width:100%;padding:12px;border:1px solid #ddd;border-radius:8px}
+.add-btn{background:#f85606;color:white;padding:12px 18px;border:0;border-radius:8px;cursor:pointer;font-weight:bold}
+.stats{background:white;padding:16px;border-radius:10px;border:1px solid #eee;margin-bottom:15px}
+.stats strong{color:#f85606;font-size:23px}
+.category-list{display:grid;gap:12px}
+.category-card{background:white;padding:16px;border:1px solid #eee;border-radius:10px;display:flex;justify-content:space-between;align-items:center;gap:12px}
+.category-card h3{margin:0 0 6px}
+.category-card p{margin:0;color:#777;font-size:13px}
+.actions{display:flex;gap:7px;flex-wrap:wrap}
+.actions button{padding:9px 12px;border:0;border-radius:7px;color:white;cursor:pointer}
+.edit{background:#555}
+.toggle{background:#188038}
+.delete{background:#d93025}
+.inactive{opacity:.55}
+.empty{text-align:center;background:white;padding:30px;border-radius:10px;color:#777}
+@media(max-width:600px){.container{padding:14px}.form-row{grid-template-columns:1fr}.category-card{align-items:flex-start;flex-direction:column}}
+</style>
+</head>
+<body>
+
+<header>
+<h2>GB <span>Marketplace</span></h2>
+<a href="admin-dashboard.html" style="color:white;text-decoration:none">Dashboard</a>
+</header>
+
+<main class="container">
+
+<a href="admin-dashboard.html" class="back">← Back to Dashboard</a>
+
+<h1>Category Management</h1>
+<p class="subtitle">Create and manage marketplace product categories.</p>
+
+<div class="stats">
+Total Categories: <strong id="totalCategories">0</strong>
+</div>
+
+<section class="panel">
+<h2 id="formTitle">Add New Category</h2>
+
+<form id="categoryForm">
+
+<div class="form-row">
+
+<div class="form-group">
+<label for="categoryName">Category Name</label>
+<input type="text" id="categoryName" placeholder="Enter category name" required>
+</div>
+
+<div class="form-group">
+<label for="categoryIcon">Category Icon / Emoji</label>
+<input type="text" id="categoryIcon" placeholder="Example: 👕">
+</div>
+
+</div>
+
+<div class="form-group">
+<label for="categoryDescription">Description</label>
+<input type="text" id="categoryDescription" placeholder="Short category description">
+</div>
+
+<button type="submit" class="add-btn" id="submitBtn">Add Category</button>
+<button type="button" id="cancelEdit" onclick="cancelEdit()" style="display:none">
+Cancel Edit
+</button>
+
+</form>
+</section>
+
+<h2>All Categories</h2>
+
+<div id="categoryList" class="category-list"></div>
+
+</main>
+
+<script>
+const session=JSON.parse(
+localStorage.getItem("gb_admin_session")||"null"
+);
+
+if(!session||!session.email){
+window.location.href="admin-login.html";
+}
+
+const defaultCategories=[
+{name:"Clothing",icon:"👕",description:"Fashion and clothing products"},
+{name:"Electronics",icon:"📱",description:"Electronic devices and gadgets"},
+{name:"Grocery",icon:"🛒",description:"Daily grocery and food items"},
+{name:"Beauty",icon:"💄",description:"Beauty and personal care"},
+{name:"Home",icon:"🏠",description:"Home and kitchen products"},
+{name:"Local Products",icon:"🏔️",description:"Products from Gilgit-Baltistan"},
+{name:"Shoes",icon:"👟",description:"Footwear and shoes"},
+{name:"Mobile Accessories",icon:"🎧",description:"Mobile covers and accessories"},
+{name:"Handicrafts",icon:"🧶",description:"Traditional handmade products"},
+{name:"Tourism Products",icon:"🎒",description:"Tourism and travel products"}
+];
+
+function getCategories(){
+try{
+const saved=JSON.parse(localStorage.getItem("gb_categories"));
+
+if(Array.isArray(saved))return saved;
+}catch{}
+
+localStorage.setItem("gb_categories",JSON.stringify(defaultCategories));
+return [...defaultCategories];
+}
+
+function saveCategories(categories){
+localStorage.setItem("gb_categories",JSON.stringify(categories));
+}
+
+function safe(value){
+return String(value??"").replace(/[&<>"']/g,char=>({
+"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"
+})[char]);
+}
+
+let editingIndex=-1;
+
+function renderCategories(){
+
+const categories=getCategories();
+
+document.getElementById("totalCategories").textContent=
+categories.length;
+
+const list=document.getElementById("categoryList");
+
+if(!categories.length){
+list.innerHTML='<div class="empty">No categories available.</div>';
+return;
+}
+
+list.innerHTML=categories.map((category,index)=>`
+
+<div class="category-card ${category.active===false?"inactive":""}">
+
+<div>
+<h3>${safe(category.icon||"📦")} ${safe(category.name)}</h3>
+<p>${safe(category.description||"No description")}</p>
+<p>Status: ${category.active===false?"Inactive":"Active"}</p>
+</div>
+
+<div class="actions">
+<button class="edit" onclick="editCategory(${index})">Edit</button>
+<button class="toggle" onclick="toggleCategory(${index})">
+${category.active===false?"Activate":"Deactivate"}
+</button>
+<button class="delete" onclick="deleteCategory(${index})">Delete</button>
+</div>
+
+</div>
+
+`).join("");
+}
+
+document.getElementById("categoryForm")
+.addEventListener("submit",function(e){
+
+e.preventDefault();
+
+const name=document.getElementById("categoryName").value.trim();
+const icon=document.getElementById("categoryIcon").value.trim()||"📦";
+const description=document.getElementById("categoryDescription").value.trim();
+
+if(!name)return;
+
+const categories=getCategories();
+
+const duplicate=categories.some((category,index)=>
+category.name.toLowerCase()===name.toLowerCase()
+&& index!==editingIndex
+);
+
+if(duplicate){
+alert("This category already exists.");
+return;
+}
+
+const category={
+name,
+icon,
+description,
+active:true
+};
+
+if(editingIndex>=0){
+category.active=categories[editingIndex].active!==false;
+categories[editingIndex]=category;
+}else{
+categories.push(category);
+}
+
+saveCategories(categories);
+cancelEdit();
+renderCategories();
+
+alert("Category saved successfully.");
+});
+
+function editCategory(index){
+
+const category=getCategories()[index];
+
+editingIndex=index;
+
+document.getElementById("categoryName").value=category.name;
+document.getElementById("categoryIcon").value=category.icon||"";
+document.getElementById("categoryDescription").value=category.description||"";
+
+document.getElementById("formTitle").textContent="Edit Category";
+document.getElementById("submitBtn").textContent="Update Category";
+document.getElementById("cancelEdit").style.display="inline-block";
+
+window.scrollTo({top:0,behavior:"smooth"});
+}
+
+function cancelEdit(){
+
+editingIndex=-1;
+
+document.getElementById("categoryForm").reset();
+document.getElementById("formTitle").textContent="Add New Category";
+document.getElementById("submitBtn").textContent="Add Category";
+document.getElementById("cancelEdit").style.display="none";
+}
+
+function toggleCategory(index){
+
+const categories=getCategories();
+categories[index].active=categories[index].active===false;
+
+saveCategories(categories);
+renderCategories();
+}
+
+function deleteCategory(index){
+
+const categories=getCategories();
+
+if(!confirm("Delete "+categories[index].name+" category?"))return;
+
+categories.splice(index,1);
+
+saveCategories(categories);
+renderCategories();
+}
+
+renderCategories();
+</script>
+
+</body>
+</html>

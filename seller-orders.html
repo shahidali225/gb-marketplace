@@ -1,0 +1,186 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Seller Orders - GB Marketplace</title>
+
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#f5f6f8;font-family:Arial,sans-serif;color:#222}
+header{background:white;padding:16px 20px;display:flex;justify-content:space-between;align-items:center;box-shadow:0 2px 8px #00000010}
+.brand{color:#f85606;font-size:20px;font-weight:bold}
+header a{color:#f85606;text-decoration:none;font-weight:bold}
+.container{max-width:1000px;margin:auto;padding:22px 15px}
+h2{margin:0}
+.subtitle{color:#777;font-size:14px}
+.order-list{display:grid;gap:15px;margin-top:22px}
+.order-card{background:white;border-radius:12px;padding:18px;box-shadow:0 2px 8px #00000008}
+.order-top{display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;border-bottom:1px solid #eee;padding-bottom:12px}
+.order-id{font-weight:bold;color:#f85606}
+.order-info{font-size:13px;color:#777;margin-top:7px;line-height:1.7}
+.items{padding:12px 0;border-bottom:1px solid #eee}
+.item{display:flex;justify-content:space-between;gap:10px;margin:8px 0;font-size:14px}
+.total{font-weight:bold;font-size:17px;margin-top:12px}
+.status{padding:7px 10px;border-radius:20px;background:#fff2e8;color:#a34a00;font-size:12px;font-weight:bold}
+select{padding:10px;border:1px solid #ddd;border-radius:7px;background:white;margin-top:12px;width:100%}
+.update-btn{background:#f85606;color:white;border:0;padding:11px 15px;border-radius:7px;font-weight:bold;margin-top:10px;width:100%;cursor:pointer}
+.empty{text-align:center;background:white;padding:40px 20px;border-radius:12px;color:#777;margin-top:20px}
+@media(min-width:650px){.order-card{padding:22px}}
+</style>
+</head>
+
+<body>
+
+<header>
+  <div class="brand">GB Marketplace</div>
+  <a href="seller-dashboard.html">Dashboard</a>
+</header>
+
+<main class="container">
+  <h2>My Orders</h2>
+  <p class="subtitle">View and manage your customer orders.</p>
+
+  <div id="orderList" class="order-list"></div>
+</main>
+
+<script>
+const session = JSON.parse(
+  localStorage.getItem("gb_seller_session") || "null"
+);
+
+if (!session) {
+  alert("Please login first.");
+  window.location.href = "seller-login.html";
+}
+
+function safe(value) {
+  return String(value ?? "").replace(/[&<>"']/g, c => ({
+    "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"
+  })[c]);
+}
+
+function getSellerOrders() {
+  const orders = JSON.parse(
+    localStorage.getItem("gb_orders") || "[]"
+  );
+
+  return orders.map(order => {
+    const sellerItems = (order.items || []).filter(
+      item => item.sellerEmail === session.email
+    );
+
+    return {
+      ...order,
+      sellerItems
+    };
+  }).filter(order => order.sellerItems.length > 0);
+}
+
+function renderOrders() {
+  const container = document.getElementById("orderList");
+  const orders = getSellerOrders();
+
+  if (!orders.length) {
+    container.innerHTML = `
+      <div class="empty">
+        <h3>No Orders Yet</h3>
+        <p>Customer orders containing your products will appear here.</p>
+      </div>
+    `;
+    return;
+  }
+
+  container.innerHTML = orders.reverse().map(order => {
+    const total = order.sellerItems.reduce(
+      (sum,item) => sum + Number(item.price) * Number(item.quantity || 1), 0
+    );
+
+    const itemsHTML = order.sellerItems.map(item => `
+      <div class="item">
+        <span>${safe(item.name)} × ${Number(item.quantity || 1)}</span>
+        <strong>Rs. ${(Number(item.price) * Number(item.quantity || 1)).toLocaleString("en-PK")}</strong>
+      </div>
+    `).join("");
+
+    const statuses = ["Pending","Confirmed","Processing","Shipped","Delivered","Cancelled"];
+
+    return `
+      <div class="order-card">
+        <div class="order-top">
+          <div>
+            <div class="order-id">Order #${safe(order.id)}</div>
+            <div class="order-info">
+              Customer: ${safe(order.name || order.customerName || "Customer")}<br>
+              Phone: ${safe(order.phone || "Not available")}<br>
+              Date: ${safe(order.createdAt ? new Date(order.createdAt).toLocaleDateString() : "Not available")}<br>
+              Address: ${safe(order.address || "Not available")}
+            </div>
+          </div>
+          <span class="status">${safe(order.status || "Pending")}</span>
+        </div>
+
+        <div class="items">
+          ${itemsHTML}
+        </div>
+
+        <div class="total">Your Product Total: Rs. ${total.toLocaleString("en-PK")}</div>
+
+        <label style="display:block;margin-top:16px;font-weight:bold;font-size:13px">
+          Update Order Status
+        </label>
+
+        <select id="status-${safe(order.id)}">
+          ${statuses.map(status => `
+            <option value="${status}" ${order.status === status ? "selected" : ""}>
+              ${status}
+            </option>
+          `).join("")}
+        </select>
+
+        <button class="update-btn" onclick="updateStatus('${safe(order.id)}')">
+          Update Status
+        </button>
+      </div>
+    `;
+  }).join("");
+}
+
+function updateStatus(orderId) {
+  const newStatus = document.getElementById("status-" + orderId).value;
+
+  const orders = JSON.parse(
+    localStorage.getItem("gb_orders") || "[]"
+  );
+
+  const order = orders.find(o => String(o.id) === String(orderId));
+
+  if (!order) {
+    alert("Order not found.");
+    return;
+  }
+
+  const ownsOrder = (order.items || []).some(
+    item => item.sellerEmail === session.email
+  );
+
+  if (!ownsOrder) {
+    alert("You cannot update this order.");
+    return;
+  }
+
+  // Demo version: updates the order's overall status.
+  order.status = newStatus;
+
+  localStorage.setItem("gb_orders", JSON.stringify(orders));
+
+  alert("Order status updated.");
+  renderOrders();
+}
+
+if (session) renderOrders();
+</script>
+
+</body>
+</html>

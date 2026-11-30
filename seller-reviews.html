@@ -1,0 +1,153 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Customer Reviews - GB Marketplace</title>
+
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#f5f6f8;font-family:Arial,sans-serif;color:#222}
+header{background:white;padding:16px 20px;display:flex;justify-content:space-between;align-items:center;box-shadow:0 2px 8px #00000010}
+.brand{color:#f85606;font-size:20px;font-weight:bold}
+header a{color:#f85606;text-decoration:none;font-weight:bold}
+.container{max-width:900px;margin:auto;padding:22px 15px}
+h2{margin:0}
+.subtitle{color:#777;font-size:14px}
+.summary{display:grid;grid-template-columns:repeat(2,1fr);gap:13px;margin-top:22px}
+.card{background:white;padding:20px;border-radius:12px}
+.card span{font-size:13px;color:#777}
+.card h2{color:#f85606;margin-top:10px}
+.review-list{display:grid;gap:14px;margin-top:22px}
+.review{background:white;padding:18px;border-radius:12px}
+.review-top{display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap}
+.review h3{margin:0;font-size:16px}
+.stars{color:#f5a623;font-size:19px;letter-spacing:2px}
+.review p{font-size:14px;color:#555;line-height:1.6}
+.meta{font-size:12px;color:#888}
+.empty{text-align:center;background:white;padding:40px 20px;border-radius:12px;color:#777}
+.note{background:#fff4ec;color:#8a3b0c;padding:14px;border-radius:9px;margin-top:22px;font-size:12px;line-height:1.6}
+@media(min-width:600px){.summary{grid-template-columns:repeat(3,1fr)}}
+</style>
+</head>
+
+<body>
+
+<header>
+  <div class="brand">GB Marketplace</div>
+  <a href="seller-dashboard.html">Dashboard</a>
+</header>
+
+<main class="container">
+
+<h2>Customer Reviews</h2>
+<p class="subtitle">See what customers think about your products.</p>
+
+<section class="summary">
+  <div class="card">
+    <span>Total Reviews</span>
+    <h2 id="totalReviews">0</h2>
+  </div>
+
+  <div class="card">
+    <span>Average Rating</span>
+    <h2 id="averageRating">0.0 ⭐</h2>
+  </div>
+
+  <div class="card">
+    <span>Five Star Reviews</span>
+    <h2 id="fiveStars">0</h2>
+  </div>
+</section>
+
+<div id="reviewList" class="review-list"></div>
+
+<div class="note">
+  Reviews will appear here after customers submit feedback.
+  This is currently a demo page; customer review submission and
+  verified purchases will be connected through Supabase later.
+</div>
+
+</main>
+
+<script>
+const session = JSON.parse(
+  localStorage.getItem("gb_seller_session") || "null"
+);
+
+if (!session) {
+  alert("Please login first.");
+  window.location.href = "seller-login.html";
+}
+
+function safe(value) {
+  return String(value ?? "").replace(/[&<>"']/g, c => ({
+    "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"
+  })[c]);
+}
+
+function renderReviews() {
+  const allReviews = JSON.parse(
+    localStorage.getItem("gb_reviews") || "[]"
+  );
+
+  const reviews = allReviews.filter(
+    review => review.sellerEmail === session.email
+  );
+
+  document.getElementById("totalReviews").textContent = reviews.length;
+
+  const average = reviews.length
+    ? reviews.reduce((sum, review) => sum + Number(review.rating || 0), 0) / reviews.length
+    : 0;
+
+  document.getElementById("averageRating").textContent =
+    average.toFixed(1) + " ⭐";
+
+  document.getElementById("fiveStars").textContent =
+    reviews.filter(review => Number(review.rating) === 5).length;
+
+  const container = document.getElementById("reviewList");
+
+  if (!reviews.length) {
+    container.innerHTML = `
+      <div class="empty">
+        <h3>No Reviews Yet</h3>
+        <p>Customer feedback will appear here.</p>
+      </div>
+    `;
+    return;
+  }
+
+  container.innerHTML = reviews.slice().reverse().map(review => {
+    const rating = Math.min(5, Math.max(0, Number(review.rating) || 0));
+
+    return `
+      <article class="review">
+        <div class="review-top">
+          <div>
+            <h3>${safe(review.productName || "Product Review")}</h3>
+            <div class="meta">By ${safe(review.customerName || "Customer")}</div>
+          </div>
+
+          <div class="stars">
+            ${"★".repeat(rating)}${"☆".repeat(5-rating)}
+          </div>
+        </div>
+
+        <p>${safe(review.comment || "No written comment.")}</p>
+
+        <div class="meta">
+          ${safe(review.date || "Date not available")}
+        </div>
+      </article>
+    `;
+  }).join("");
+}
+
+if (session) renderReviews();
+</script>
+
+</body>
+</html>

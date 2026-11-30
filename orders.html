@@ -1,0 +1,250 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>My Orders - GB Marketplace</title>
+  <link rel="stylesheet" href="css/style.css">
+
+  <style>
+    .orders-page {
+      max-width: 850px;
+      margin: 25px auto 100px;
+      padding: 15px;
+    }
+
+    .order-card {
+      background: white;
+      border-radius: 13px;
+      padding: 18px;
+      margin: 18px 0;
+      box-shadow: 0 2px 12px #00000010;
+    }
+
+    .order-header {
+      display: flex;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 10px;
+      border-bottom: 1px solid #eee;
+      padding-bottom: 12px;
+    }
+
+    .order-id {
+      font-weight: bold;
+      color: #333;
+    }
+
+    .order-status {
+      background: #fff1e8;
+      color: #f85606;
+      padding: 6px 12px;
+      border-radius: 20px;
+      font-size: 12px;
+      font-weight: bold;
+    }
+
+    .order-product {
+      display: flex;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 12px 0;
+      border-bottom: 1px solid #eee;
+    }
+
+    .order-total {
+      display: flex;
+      justify-content: space-between;
+      font-size: 17px;
+      font-weight: bold;
+      margin-top: 15px;
+    }
+
+    .order-details {
+      color: #777;
+      font-size: 13px;
+      margin-top: 12px;
+      line-height: 1.8;
+    }
+
+    .empty-orders {
+      text-align: center;
+      background: white;
+      padding: 35px 15px;
+      border-radius: 13px;
+      margin-top: 25px;
+    }
+
+    .shop-button {
+      display: inline-block;
+      background: #f85606;
+      color: white;
+      padding: 12px 22px;
+      border-radius: 8px;
+      text-decoration: none;
+      margin-top: 15px;
+    }
+    .orders-header {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin-bottom: 25px;
+  background: #f85606;
+  padding: 12px 16px;
+  border-radius: 10px;
+}
+
+.orders-header img {
+  width: 45px;
+  height: 45px;
+  object-fit: contain;
+  border-radius: 10px;
+}
+
+.orders-header span {
+  color: white;
+  font-size: 22px;
+  font-weight: bold;
+}
+
+.orders-header a {
+  text-decoration: none;
+}
+  </style>
+</head>
+
+<body>
+
+  <main class="orders-page">
+    <div class="orders-header">
+  <a href="index.html">
+    <img src="assets/icon-192.png" alt="GB Marketplace Logo">
+  </a>
+  <span>GB Marketplace</span>
+</div>
+    <h1>My Orders</h1>
+    <p>Track and manage your purchases.</p>
+
+    <div id="ordersContainer"></div>
+  </main>
+
+<script>
+  const container = document.getElementById("ordersContainer");
+
+  const orders = JSON.parse(
+    localStorage.getItem("gb_orders") || "[]"
+  );
+
+  function addText(parent, tag, text, className) {
+    const element = document.createElement(tag);
+    element.textContent = text;
+
+    if (className) element.className = className;
+
+    parent.appendChild(element);
+    return element;
+  }
+
+  function displayOrders() {
+    container.textContent = "";
+
+    if (orders.length === 0) {
+      const empty = document.createElement("div");
+      empty.className = "empty-orders";
+
+      addText(empty, "h2", "No Orders Yet");
+      addText(empty, "p", "You haven't placed any orders yet.");
+
+      const link = document.createElement("a");
+      link.href = "index.html";
+      link.className = "shop-button";
+      link.textContent = "Start Shopping";
+
+      empty.appendChild(link);
+      container.appendChild(empty);
+      return;
+    }
+
+    [...orders].reverse().forEach(order => {
+      const card = document.createElement("div");
+      card.className = "order-card";
+
+      const header = document.createElement("div");
+      header.className = "order-header";
+
+      const id = document.createElement("span");
+      id.className = "order-id";
+      id.textContent = "Order: " + order.id;
+
+      const status = document.createElement("span");
+      status.className = "order-status";
+      status.textContent = order.status || "Pending";
+
+      header.append(id, status);
+      card.appendChild(header);
+
+      const items = Array.isArray(order.items) ? order.items : [];
+
+      items.forEach(item => {
+        const row = document.createElement("div");
+        row.className = "order-product";
+
+        const name = document.createElement("span");
+        name.textContent =
+          (item.name || "Product") +
+          " × " + (Number(item.quantity) || 1);
+
+        const price = document.createElement("strong");
+        price.textContent =
+          "Rs. " +
+          (
+            (Number(item.price) || 0) *
+            (Number(item.quantity) || 1)
+          ).toLocaleString();
+
+        row.append(name, price);
+        card.appendChild(row);
+      });
+
+      const total = document.createElement("div");
+      total.className = "order-total";
+
+      const totalLabel = document.createElement("span");
+      totalLabel.textContent = "Total Amount";
+
+      const totalValue = document.createElement("span");
+      totalValue.textContent =
+        "Rs. " + (Number(order.total) || 0).toLocaleString();
+
+      total.append(totalLabel, totalValue);
+      card.appendChild(total);
+
+      const details = document.createElement("div");
+      details.className = "order-details";
+
+      const customer = order.customer || {};
+
+      addText(details, "div", "Name: " + (customer.name || ""));
+      addText(details, "div", "Phone: " + (customer.phone || ""));
+      addText(details, "div", "District: " + (customer.district || ""));
+      addText(details, "div", "Payment: " + (order.payment || "COD"));
+
+      if (order.createdAt) {
+        addText(
+          details,
+          "div",
+          "Date: " + new Date(order.createdAt).toLocaleString()
+        );
+      }
+
+      card.appendChild(details);
+      container.appendChild(card);
+    });
+  }
+
+  displayOrders();
+</script>
+
+</body>
+</html>

@@ -1,0 +1,180 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Seller Earnings - GB Marketplace</title>
+
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#f5f6f8;font-family:Arial,sans-serif;color:#222}
+header{background:white;padding:16px 20px;display:flex;justify-content:space-between;align-items:center;box-shadow:0 2px 8px #00000010}
+.brand{color:#f85606;font-size:20px;font-weight:bold}
+header a{color:#f85606;text-decoration:none;font-weight:bold}
+.container{max-width:1000px;margin:auto;padding:22px 15px}
+h2{margin:0}
+.subtitle{color:#777;font-size:14px}
+.stats{display:grid;grid-template-columns:repeat(2,1fr);gap:13px;margin-top:22px}
+.card{background:white;padding:20px;border-radius:12px;box-shadow:0 2px 8px #00000008}
+.card span{color:#777;font-size:13px}
+.card h2{margin:12px 0 0;color:#f85606;font-size:23px}
+.section{background:white;padding:20px;border-radius:12px;margin-top:22px}
+.section h3{margin-top:0}
+table{width:100%;border-collapse:collapse;font-size:13px}
+th,td{text-align:left;padding:12px 8px;border-bottom:1px solid #eee}
+th{color:#777;background:#fafafa}
+.empty{text-align:center;padding:25px;color:#777}
+.note{background:#fff4ec;color:#8a3b0c;padding:14px;border-radius:9px;margin-top:20px;font-size:12px;line-height:1.6}
+@media(min-width:650px){.stats{grid-template-columns:repeat(4,1fr)}}
+</style>
+</head>
+
+<body>
+
+<header>
+  <div class="brand">GB Marketplace</div>
+  <a href="seller-dashboard.html">Dashboard</a>
+</header>
+
+<main class="container">
+
+<h2>My Earnings</h2>
+<p class="subtitle">Track your shop sales and earnings.</p>
+
+<section class="stats">
+  <div class="card">
+    <span>Total Sales</span>
+    <h2 id="totalSales">Rs. 0</h2>
+  </div>
+
+  <div class="card">
+    <span>Completed Orders</span>
+    <h2 id="completedOrders">0</h2>
+  </div>
+
+  <div class="card">
+    <span>Pending Orders</span>
+    <h2 id="pendingOrders">0</h2>
+  </div>
+
+  <div class="card">
+    <span>Estimated Earnings</span>
+    <h2 id="earnings">Rs. 0</h2>
+  </div>
+</section>
+
+<section class="section">
+  <h3>Sales History</h3>
+
+  <div style="overflow-x:auto">
+    <table>
+      <thead>
+        <tr>
+          <th>Order ID</th>
+          <th>Date</th>
+          <th>Products</th>
+          <th>Amount</th>
+          <th>Status</th>
+        </tr>
+      </thead>
+      <tbody id="salesTable"></tbody>
+    </table>
+  </div>
+</section>
+
+<div class="note">
+  <strong>Demo Earnings:</strong> These figures are calculated from
+  locally stored orders. They are not confirmed payments or withdrawable
+  balances. Real commission, payment verification and seller payouts
+  will be connected through the backend later.
+</div>
+
+</main>
+
+<script>
+const session = JSON.parse(
+  localStorage.getItem("gb_seller_session") || "null"
+);
+
+if (!session) {
+  alert("Please login first.");
+  window.location.href = "seller-login.html";
+}
+
+function safe(value) {
+  return String(value ?? "").replace(/[&<>"']/g, c => ({
+    "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"
+  })[c]);
+}
+
+function loadEarnings() {
+  const orders = JSON.parse(
+    localStorage.getItem("gb_orders") || "[]"
+  );
+
+  const sellerOrders = orders.map(order => {
+    const items = (order.items || []).filter(
+      item => item.sellerEmail === session.email
+    );
+
+    const amount = items.reduce(
+      (sum,item) => sum + Number(item.price) * Number(item.quantity || 1), 0
+    );
+
+    return {...order, sellerItems:items, sellerAmount:amount};
+  }).filter(order => order.sellerItems.length > 0);
+
+  const completed = sellerOrders.filter(
+    order => order.status === "Delivered"
+  );
+
+  const pending = sellerOrders.filter(
+    order => ["Pending","Confirmed","Processing"].includes(order.status)
+  );
+
+  const totalSales = sellerOrders.reduce(
+    (sum,order) => sum + order.sellerAmount, 0
+  );
+
+  const confirmedEarnings = completed.reduce(
+    (sum,order) => sum + order.sellerAmount, 0
+  );
+
+  document.getElementById("totalSales").textContent =
+    "Rs. " + totalSales.toLocaleString("en-PK");
+
+  document.getElementById("completedOrders").textContent =
+    completed.length;
+
+  document.getElementById("pendingOrders").textContent =
+    pending.length;
+
+  document.getElementById("earnings").textContent =
+    "Rs. " + confirmedEarnings.toLocaleString("en-PK");
+
+  const tbody = document.getElementById("salesTable");
+
+  if (!sellerOrders.length) {
+    tbody.innerHTML = `
+      <tr><td colspan="5" class="empty">No sales available yet.</td></tr>
+    `;
+    return;
+  }
+
+  tbody.innerHTML = sellerOrders.reverse().map(order => `
+    <tr>
+      <td>${safe(order.id)}</td>
+      <td>${safe(order.createdAt ? new Date(order.createdAt).toLocaleDateString() : "-")}</td>
+      <td>${order.sellerItems.length}</td>
+      <td>Rs. ${order.sellerAmount.toLocaleString("en-PK")}</td>
+      <td>${safe(order.status || "Pending")}</td>
+    </tr>
+  `).join("");
+}
+
+if (session) loadEarnings();
+</script>
+
+</body>
+</html>

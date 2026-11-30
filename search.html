@@ -1,0 +1,210 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Search Products - GB Marketplace</title>
+<link rel="stylesheet" href="css/style.css">
+
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#f5f5f5;font-family:Arial,sans-serif;color:#222}
+.container{max-width:1100px;margin:auto;padding:16px}
+.header{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap}
+.header a{color:#f85606;text-decoration:none;font-weight:bold}
+.search-box{display:flex;gap:8px;margin:20px 0}
+.search-box input{flex:1;min-width:0;padding:14px;border:1px solid #ddd;border-radius:8px;font-size:15px}
+button{padding:12px 15px;border:0;border-radius:8px;background:#f85606;color:white;cursor:pointer}
+.filters{display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:12px;background:white;padding:15px;border-radius:10px}
+.filters select,.filters input{width:100%;padding:11px;border:1px solid #ddd;border-radius:7px;background:white}
+.results{margin:20px 0;font-weight:bold}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(155px,1fr));gap:14px}
+.card{background:white;border-radius:11px;overflow:hidden;box-shadow:0 2px 8px #0000000c}
+.image{height:155px;background:#eee;display:flex;align-items:center;justify-content:center}
+.image img{width:100%;height:100%;object-fit:contain}
+.content{padding:12px}
+.name{font-weight:bold;min-height:38px}
+.price{color:#f85606;font-weight:bold;margin:9px 0}
+.actions{display:flex;gap:6px}
+.actions button{flex:1;padding:9px 5px;font-size:12px}
+.heart{background:#ffecec;color:#c62828}
+.empty{background:white;padding:35px;text-align:center;border-radius:10px}
+</style>
+</head>
+
+<body>
+<div class="container">
+
+<div class="header">
+<h1>Search Products</h1>
+<a href="index.html">← Home</a>
+</div>
+
+<form class="search-box" id="searchForm">
+<input id="searchInput" type="search" placeholder="Search products, brands, categories..." />
+<button type="submit">Search</button>
+</form>
+
+<div class="filters">
+<div>
+<label>Category</label>
+<select id="category">
+<option value="">All Categories</option>
+<option>Clothing</option>
+<option>Electronics</option>
+<option>Grocery</option>
+<option>Beauty</option>
+<option>Home</option>
+<option>Local Products</option>
+<option>Shoes</option>
+<option>Mobile Accessories</option>
+<option>Handicrafts</option>
+<option>Tourism Products</option>
+</select>
+</div>
+
+<div>
+<label>Minimum Price</label>
+<input id="minPrice" type="number" min="0" placeholder="Min Rs.">
+</div>
+
+<div>
+<label>Maximum Price</label>
+<input id="maxPrice" type="number" min="0" placeholder="Max Rs.">
+</div>
+
+<div>
+<label>Sort By</label>
+<select id="sort">
+<option value="default">Default</option>
+<option value="low">Price: Low to High</option>
+<option value="high">Price: High to Low</option>
+<option value="name">Name: A to Z</option>
+</select>
+</div>
+</div>
+
+<div class="results" id="resultCount">Showing products</div>
+<div class="grid" id="productGrid"></div>
+
+</div>
+
+<script>
+const demoProducts=[
+{id:1,name:"Smartphone",price:25000,category:"Electronics",stock:10},
+{id:2,name:"Travel Backpack",price:3500,category:"Tourism Products",stock:15},
+{id:3,name:"Local Honey",price:1800,category:"Local Products",stock:20}
+];
+
+const sellerProducts=JSON.parse(localStorage.getItem("gb_seller_products"))||[];
+
+const products=[
+...demoProducts,
+...sellerProducts.filter(p=>p.status==="Approved")
+];
+
+let wishlist=JSON.parse(localStorage.getItem("gb_wishlist"))||[];
+
+function safe(value){
+return String(value??"").replace(/[&<>"']/g,c=>({
+"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#039;"
+})[c]);
+}
+
+function imageSource(value){
+if(value&&(/^https?:\/\//i.test(value)||/^data:image\//i.test(value)))return value;
+return "";
+}
+
+function render(){
+const query=document.getElementById("searchInput").value.trim().toLowerCase();
+const category=document.getElementById("category").value;
+const minValue=document.getElementById("minPrice").value;
+const maxValue=document.getElementById("maxPrice").value;
+const min=minValue===""?0:Number(minValue);
+const max=maxValue===""?Infinity:Number(maxValue);
+const sort=document.getElementById("sort").value;
+
+let filtered=products.filter(p=>{
+const price=Number(p.discountPrice||p.price||0);
+const matchesText=(p.name||"").toLowerCase().includes(query)||
+(p.category||"").toLowerCase().includes(query)||
+(p.description||"").toLowerCase().includes(query);
+
+return matchesText&&
+(!category||p.category===category)&&
+price>=min&&price<=max;
+});
+
+if(sort==="low")filtered.sort((a,b)=>(a.discountPrice||a.price)-(b.discountPrice||b.price));
+if(sort==="high")filtered.sort((a,b)=>(b.discountPrice||b.price)-(a.discountPrice||a.price));
+if(sort==="name")filtered.sort((a,b)=>a.name.localeCompare(b.name));
+
+document.getElementById("resultCount").textContent=
+"Showing "+filtered.length+" products";
+
+const grid=document.getElementById("productGrid");
+
+if(!filtered.length){
+grid.innerHTML='<div class="empty">No products found. Try another search.</div>';
+return;
+}
+
+grid.innerHTML=filtered.map(p=>{
+const image=imageSource(p.image);
+const liked=wishlist.some(id=>String(id)===String(p.id));
+
+return `
+<div class="card">
+<div class="image">
+${image?`<img src="${image}" alt="${safe(p.name)}">`:"📦"}
+</div>
+<div class="content">
+<div class="name">${safe(p.name)}</div>
+<div class="price">Rs. ${Number(p.discountPrice||p.price||0).toLocaleString("en-PK")}</div>
+<div class="actions">
+<button onclick="viewProduct('${encodeURIComponent(String(p.id))}')">View</button>
+<button class="heart" onclick="toggleWishlist('${encodeURIComponent(String(p.id))}')">${liked?"♥":"♡"}</button>
+</div>
+</div>
+</div>`;
+}).join("");
+}
+
+function viewProduct(id){
+location.href="product.html?id="+id;
+}
+
+function toggleWishlist(id){
+const productId=decodeURIComponent(id);
+const index=wishlist.findIndex(item=>String(item)===productId);
+
+if(index>=0){
+wishlist.splice(index,1);
+}else{
+wishlist.push(productId);
+}
+
+localStorage.setItem("gb_wishlist",JSON.stringify(wishlist));
+render();
+}
+
+document.getElementById("searchForm").addEventListener("submit",e=>{
+e.preventDefault();
+render();
+});
+
+["category","minPrice","maxPrice","sort"].forEach(id=>{
+document.getElementById(id).addEventListener("input",render);
+});
+
+document.getElementById("searchInput").addEventListener("input",render);
+
+const params=new URLSearchParams(location.search);
+document.getElementById("searchInput").value=params.get("q")||"";
+
+render();
+</script>
+</body>
+</html>

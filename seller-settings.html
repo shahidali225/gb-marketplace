@@ -1,0 +1,275 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Seller Settings - GB Marketplace</title>
+  <link rel="stylesheet" href="css/style.css">
+  <style>
+    .settings-page {
+      max-width: 850px;
+      margin: 25px auto;
+      padding: 15px;
+    }
+    .settings-card {
+      background: #fff;
+      border: 1px solid #eee;
+      border-radius: 12px;
+      padding: 20px;
+      margin-bottom: 18px;
+    }
+    .settings-card h2 {
+      font-size: 19px;
+      margin: 0 0 15px;
+      color: #222;
+    }
+    .setting-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 15px;
+      padding: 14px 0;
+      border-bottom: 1px solid #eee;
+    }
+    .setting-row:last-child { border-bottom: 0; }
+    .setting-row p {
+      margin: 4px 0 0;
+      color: #777;
+      font-size: 13px;
+    }
+    .setting-row input[type="checkbox"] {
+      width: 20px;
+      height: 20px;
+      accent-color: #f85606;
+    }
+    .account-info {
+      display: grid;
+      gap: 12px;
+    }
+    .account-info input {
+      width: 100%;
+      padding: 12px;
+      border: 1px solid #ddd;
+      border-radius: 8px;
+      box-sizing: border-box;
+      background: #f7f7f7;
+    }
+    .logout-btn {
+      width: 100%;
+      padding: 13px;
+      border: none;
+      border-radius: 8px;
+      background: #d93025;
+      color: white;
+      font-size: 16px;
+      font-weight: bold;
+      cursor: pointer;
+    }
+    .notice {
+      background: #fff4e9;
+      border-radius: 8px;
+      padding: 13px;
+      color: #8a4600;
+      font-size: 13px;
+      line-height: 1.6;
+    }
+    .back-link {
+      display: inline-block;
+      margin-bottom: 15px;
+      color: #f85606;
+      text-decoration: none;
+      font-weight: bold;
+    }
+  </style>
+</head>
+<body>
+
+<header class="header">
+  <h2>GB Marketplace</h2>
+  <p>Seller Center</p>
+</header>
+
+<main class="settings-page">
+
+  <a href="seller-dashboard.html" class="back-link">
+    ← Back to Dashboard
+  </a>
+
+  <h1>Seller Settings</h1>
+  <p>Manage your seller account and preferences.</p>
+
+  <section class="settings-card">
+    <h2>Account Information</h2>
+    <div class="account-info">
+      <label>Shop Name</label>
+      <input type="text" id="shopName" readonly>
+
+      <label>Owner Name</label>
+      <input type="text" id="ownerName" readonly>
+
+      <label>Email Address</label>
+      <input type="email" id="sellerEmail" readonly>
+
+      <label>Business Category</label>
+      <input type="text" id="businessCategory" readonly>
+    </div>
+  </section>
+
+  <section class="settings-card">
+    <h2>Notification Preferences</h2>
+
+    <div class="setting-row">
+      <div>
+        <strong>New Order Notifications</strong>
+        <p>Receive alerts when a new order arrives.</p>
+      </div>
+      <input type="checkbox" id="newOrders">
+    </div>
+
+    <div class="setting-row">
+      <div>
+        <strong>Product Updates</strong>
+        <p>Receive updates about your products.</p>
+      </div>
+      <input type="checkbox" id="productUpdates">
+    </div>
+
+    <div class="setting-row">
+      <div>
+        <strong>Promotional Notifications</strong>
+        <p>Receive marketplace offers and promotions.</p>
+      </div>
+      <input type="checkbox" id="promotions">
+    </div>
+
+    <button onclick="saveSettings()" class="btn">
+      Save Preferences
+    </button>
+    <p id="saveMessage"></p>
+  </section>
+
+  <section class="settings-card">
+    <h2>Password & Security</h2>
+    <div class="notice">
+      Your current seller login is a frontend demo. Real password
+      changes and secure authentication will be enabled after
+      connecting Supabase Authentication.
+      <br><br>
+      Never share your password with anyone.
+    </div>
+  </section>
+
+  <section class="settings-card">
+    <h2>Account Session</h2>
+    <p>Sign out of your seller account on this device.</p>
+    <button class="logout-btn" onclick="logoutSeller()">
+      Logout
+    </button>
+  </section>
+
+  <p style="text-align:center;color:#888;font-size:12px;">
+    GB Marketplace Seller Center
+  </p>
+
+</main>
+
+<script>
+document.addEventListener("DOMContentLoaded", () => {
+
+  const session = JSON.parse(
+    localStorage.getItem("gb_seller_session") || "null"
+  );
+
+  if (!session || !session.email) {
+    window.location.href = "seller-login.html";
+    return;
+  }
+
+  const sellers = JSON.parse(
+    localStorage.getItem("gb_sellers") || "[]"
+  );
+
+  const seller = sellers.find(
+    item => item.email === session.email
+  );
+
+  const profiles = JSON.parse(
+    localStorage.getItem("gb_seller_profiles") || "{}"
+  );
+
+  const profile = profiles[session.email] || {};
+
+  document.getElementById("shopName").value =
+    profile.shopName || (seller && seller.shopName) || "";
+
+  document.getElementById("ownerName").value =
+    profile.ownerName || (seller && seller.ownerName) || "";
+
+  document.getElementById("sellerEmail").value =
+    session.email;
+
+  document.getElementById("businessCategory").value =
+    profile.category || (seller && seller.category) || "";
+
+  const allSettings = JSON.parse(
+    localStorage.getItem("gb_seller_settings") || "{}"
+  );
+
+  const settings = allSettings[session.email] || {
+    newOrders: true,
+    productUpdates: true,
+    promotions: false
+  };
+
+  document.getElementById("newOrders").checked =
+    settings.newOrders;
+
+  document.getElementById("productUpdates").checked =
+    settings.productUpdates;
+
+  document.getElementById("promotions").checked =
+    settings.promotions;
+});
+
+function saveSettings() {
+  const session = JSON.parse(
+    localStorage.getItem("gb_seller_session") || "null"
+  );
+
+  if (!session || !session.email) {
+    window.location.href = "seller-login.html";
+    return;
+  }
+
+  const allSettings = JSON.parse(
+    localStorage.getItem("gb_seller_settings") || "{}"
+  );
+
+  allSettings[session.email] = {
+    newOrders: document.getElementById("newOrders").checked,
+    productUpdates: document.getElementById("productUpdates").checked,
+    promotions: document.getElementById("promotions").checked
+  };
+
+  localStorage.setItem(
+    "gb_seller_settings",
+    JSON.stringify(allSettings)
+  );
+
+  document.getElementById("saveMessage").textContent =
+    "Preferences saved successfully!";
+
+  document.getElementById("saveMessage").style.color = "green";
+}
+
+function logoutSeller() {
+  if (confirm("Are you sure you want to logout?")) {
+    localStorage.removeItem("gb_seller_session");
+    window.location.href = "seller-login.html";
+  }
+}
+</script>
+
+</body>
+</html>

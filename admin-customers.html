@@ -1,0 +1,236 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Customer Management - GB Marketplace</title>
+<link rel="stylesheet" href="css/style.css">
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#f5f6fa;color:#222;font-family:Arial,sans-serif}
+header{background:#222;color:white;padding:16px 20px;display:flex;justify-content:space-between;align-items:center}
+header h2{margin:0;font-size:20px}
+header span{color:#ff7b36}
+.container{max-width:1100px;margin:auto;padding:20px}
+.back{color:#f85606;text-decoration:none;font-weight:bold}
+.subtitle{color:#777}
+.search{width:100%;padding:13px;border:1px solid #ddd;border-radius:8px;margin:18px 0;font-size:15px}
+.summary{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin:20px 0}
+.summary-card{background:white;padding:18px;border:1px solid #eee;border-radius:10px}
+.summary-card p{margin:0 0 8px;color:#777}
+.summary-card h2{margin:0;color:#f85606}
+.customer-list{display:grid;gap:14px}
+.customer-card{background:white;border:1px solid #eee;border-radius:12px;padding:18px}
+.customer-card h3{margin:0 0 8px}
+.customer-info{display:grid;grid-template-columns:repeat(2,1fr);gap:10px;font-size:14px;color:#555}
+.customer-info p{margin:5px 0;overflow-wrap:anywhere}
+.status{display:inline-block;padding:6px 10px;border-radius:20px;font-size:12px;font-weight:bold}
+.active{background:#e2f6e9;color:#137333}
+.suspended{background:#fde8e7;color:#c5221f}
+.actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:14px}
+.actions button{padding:10px 14px;border:0;border-radius:7px;color:white;cursor:pointer}
+.suspend{background:#d93025}
+.activate{background:#188038}
+.view{background:#555}
+.empty{background:white;padding:35px;text-align:center;border-radius:10px;color:#777}
+@media(max-width:600px){.container{padding:14px}.summary{grid-template-columns:repeat(2,1fr)}.customer-info{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+
+<header>
+<h2>GB <span>Marketplace</span></h2>
+<a href="admin-dashboard.html" style="color:white;text-decoration:none">Dashboard</a>
+</header>
+
+<main class="container">
+
+<a href="admin-dashboard.html" class="back">← Back to Dashboard</a>
+
+<h1>Customer Management</h1>
+<p class="subtitle">View and manage marketplace customers.</p>
+
+<div class="summary">
+<div class="summary-card">
+<p>Total Customers</p>
+<h2 id="totalCustomers">0</h2>
+</div>
+<div class="summary-card">
+<p>Active Customers</p>
+<h2 id="activeCustomers">0</h2>
+</div>
+<div class="summary-card">
+<p>Suspended Customers</p>
+<h2 id="suspendedCustomers">0</h2>
+</div>
+</div>
+
+<input
+type="search"
+id="searchCustomer"
+class="search"
+placeholder="Search by name, email or phone..."
+oninput="renderCustomers()"
+>
+
+<div id="customerList" class="customer-list"></div>
+
+</main>
+
+<script>
+const session=JSON.parse(
+localStorage.getItem("gb_admin_session")||"null"
+);
+
+if(!session||!session.email){
+window.location.href="admin-login.html";
+}
+
+function readData(key){
+try{
+return JSON.parse(localStorage.getItem(key)||"[]");
+}catch{
+return [];
+}
+}
+
+function saveCustomers(customers){
+localStorage.setItem("gb_customers",JSON.stringify(customers));
+}
+
+function safe(value){
+return String(value??"").replace(/[&<>"']/g,char=>({
+"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"
+})[char]);
+}
+
+function renderCustomers(){
+
+const customers=readData("gb_customers");
+const orders=readData("gb_orders");
+
+const search=document.getElementById("searchCustomer")
+.value.trim().toLowerCase();
+
+const active=customers.filter(c=>c.status!=="Suspended");
+const suspended=customers.filter(c=>c.status==="Suspended");
+
+document.getElementById("totalCustomers").textContent=customers.length;
+document.getElementById("activeCustomers").textContent=active.length;
+document.getElementById("suspendedCustomers").textContent=suspended.length;
+
+const filtered=customers.filter(customer=>{
+const name=String(customer.name||customer.fullName||"").toLowerCase();
+const email=String(customer.email||"").toLowerCase();
+const phone=String(customer.phone||"").toLowerCase();
+
+return name.includes(search)||email.includes(search)||phone.includes(search);
+});
+
+const list=document.getElementById("customerList");
+
+if(!filtered.length){
+list.innerHTML='<div class="empty">No customers found.</div>';
+return;
+}
+
+list.innerHTML=filtered.map(customer=>{
+
+const email=String(customer.email||"");
+const name=customer.name||customer.fullName||"Customer";
+
+const customerOrders=orders.filter(order=>
+String(order.email||order.customerEmail||"").toLowerCase()
+===email.toLowerCase()
+);
+
+const status=customer.status==="Suspended"?"Suspended":"Active";
+
+return `
+<div class="customer-card">
+
+<h3>${safe(name)}</h3>
+
+<span class="status ${status==="Active"?"active":"suspended"}">
+${status}
+</span>
+
+<div class="customer-info">
+<p><strong>Email:</strong> ${safe(email||"-")}</p>
+<p><strong>Phone:</strong> ${safe(customer.phone||"-")}</p>
+<p><strong>District:</strong> ${safe(customer.district||"-")}</p>
+<p><strong>Total Orders:</strong> ${customerOrders.length}</p>
+<p><strong>Joined:</strong> ${safe(customer.createdAt||customer.registeredAt||"-")}</p>
+</div>
+
+<div class="actions">
+
+<button class="view" onclick="viewCustomer('${encodeURIComponent(email)}')">
+View Details
+</button>
+
+${status==="Active"?`
+<button class="suspend" onclick="updateCustomer('${encodeURIComponent(email)}','Suspended')">
+Suspend
+</button>
+`:`<button class="activate" onclick="updateCustomer('${encodeURIComponent(email)}','Active')">
+Activate
+</button>`}
+
+</div>
+</div>
+`;
+}).join("");
+}
+
+function updateCustomer(encodedEmail,status){
+
+const email=decodeURIComponent(encodedEmail);
+
+if(!confirm("Change customer account status to "+status+"?"))return;
+
+const customers=readData("gb_customers");
+
+const index=customers.findIndex(c=>
+String(c.email||"").toLowerCase()===email.toLowerCase()
+);
+
+if(index===-1){
+alert("Customer not found.");
+return;
+}
+
+customers[index].status=status;
+customers[index].statusUpdatedAt=new Date().toISOString();
+
+saveCustomers(customers);
+renderCustomers();
+
+alert("Customer status updated.");
+}
+
+function viewCustomer(encodedEmail){
+
+const email=decodeURIComponent(encodedEmail);
+
+const customer=readData("gb_customers").find(c=>
+String(c.email||"").toLowerCase()===email.toLowerCase()
+);
+
+if(!customer)return;
+
+alert(
+"Name: "+(customer.name||customer.fullName||"-")+
+"\nEmail: "+(customer.email||"-")+
+"\nPhone: "+(customer.phone||"-")+
+"\nDistrict: "+(customer.district||"-")+
+"\nStatus: "+(customer.status||"Active")
+);
+}
+
+renderCustomers();
+</script>
+
+</body>
+</html>

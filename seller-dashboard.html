@@ -1,0 +1,345 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Seller Dashboard - GB Marketplace</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <style>
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      background: #f5f6f8;
+      font-family: Arial, sans-serif;
+      color: #222;
+    }
+
+    header {
+      background: #fff;
+      padding: 16px 20px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      box-shadow: 0 2px 8px #0000000c;
+      position: sticky;
+      top: 0;
+      z-index: 5;
+    }
+
+    .brand {
+      color: #f85606;
+      font-size: 20px;
+      font-weight: bold;
+    }
+
+    .logout {
+      border: 0;
+      background: #fff0e8;
+      color: #f85606;
+      padding: 10px 14px;
+      border-radius: 8px;
+      font-weight: bold;
+      cursor: pointer;
+    }
+
+    .container {
+      max-width: 1100px;
+      margin: auto;
+      padding: 22px 16px 40px;
+    }
+
+    .welcome {
+      background: #f85606;
+      color: white;
+      padding: 25px;
+      border-radius: 14px;
+      margin-bottom: 22px;
+    }
+
+    .welcome h2 {
+      margin: 0 0 8px;
+    }
+
+    .welcome p {
+      margin: 0;
+      opacity: .9;
+    }
+
+    .status {
+      display: inline-block;
+      background: #fff;
+      color: #a34a00;
+      padding: 7px 11px;
+      border-radius: 20px;
+      margin-top: 15px;
+      font-size: 12px;
+      font-weight: bold;
+    }
+
+    .section-title {
+      margin: 25px 0 15px;
+      font-size: 19px;
+    }
+
+    .stats {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 13px;
+    }
+
+    .stat-card {
+      background: white;
+      padding: 18px;
+      border-radius: 12px;
+      box-shadow: 0 2px 8px #00000008;
+    }
+
+    .stat-card span {
+      color: #777;
+      font-size: 13px;
+    }
+
+    .stat-card h2 {
+      margin: 12px 0 0;
+      font-size: 25px;
+    }
+
+    .menu-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 13px;
+    }
+
+    .menu-card {
+      background: white;
+      padding: 20px 12px;
+      border-radius: 12px;
+      text-align: center;
+      text-decoration: none;
+      color: #222;
+      box-shadow: 0 2px 8px #00000008;
+    }
+
+    .menu-card .emoji {
+      font-size: 29px;
+      display: block;
+      margin-bottom: 10px;
+    }
+
+    .menu-card strong {
+      font-size: 14px;
+    }
+
+    .menu-card small {
+      display: block;
+      color: #888;
+      margin-top: 6px;
+    }
+
+    .notice {
+      background: #fff4ec;
+      color: #8a3b0c;
+      padding: 15px;
+      border-radius: 10px;
+      margin-top: 22px;
+      font-size: 13px;
+      line-height: 1.6;
+    }
+
+    .bottom-link {
+      display: block;
+      text-align: center;
+      margin-top: 25px;
+      color: #f85606;
+      text-decoration: none;
+      font-weight: bold;
+    }
+
+    @media (min-width: 650px) {
+      .stats { grid-template-columns: repeat(4, 1fr); }
+      .menu-grid { grid-template-columns: repeat(4, 1fr); }
+    }
+  </style>
+</head>
+
+<body>
+
+<header>
+  <div class="brand">GB Marketplace</div>
+  <button class="logout" id="logoutBtn">Logout</button>
+</header>
+
+<main class="container">
+
+  <section class="welcome">
+    <h2>Welcome, <span id="sellerName">Seller</span>!</h2>
+    <p id="shopName">Your Shop</p>
+    <div class="status" id="sellerStatus">Pending Approval</div>
+  </section>
+
+  <h3 class="section-title">Business Overview</h3>
+
+  <section class="stats">
+    <div class="stat-card">
+      <span>Total Products</span>
+      <h2 id="productCount">0</h2>
+    </div>
+
+    <div class="stat-card">
+      <span>Total Orders</span>
+      <h2 id="orderCount">0</h2>
+    </div>
+
+    <div class="stat-card">
+      <span>Pending Orders</span>
+      <h2 id="pendingCount">0</h2>
+    </div>
+
+    <div class="stat-card">
+      <span>Total Sales</span>
+      <h2 id="salesTotal">Rs. 0</h2>
+    </div>
+  </section>
+
+  <h3 class="section-title">Manage Your Shop</h3>
+
+  <section class="menu-grid">
+
+    <a href="add-product.html" class="menu-card">
+      <span class="emoji">➕</span>
+      <strong>Add Products</strong>
+      <small>Add new items</small>
+    </a>
+
+    <a href="seller-products.html" class="menu-card">
+      <span class="emoji">📦</span>
+      <strong>My Products</strong>
+      <small>Manage inventory</small>
+    </a>
+
+    <a href="seller-orders.html" class="menu-card">
+      <span class="emoji">🛒</span>
+      <strong>My Orders</strong>
+      <small>Manage customer orders</small>
+    </a>
+
+    <a href="seller-earnings.html" class="menu-card">
+      <span class="emoji">💰</span>
+      <strong>Earnings</strong>
+      <small>View sales</small>
+    </a>
+
+    <a href="seller-profile.html" class="menu-card">
+      <span class="emoji">🏪</span>
+      <strong>Shop Profile</strong>
+      <small>Shop information</small>
+    </a>
+
+    <a href="seller-reviews.html" class="menu-card">
+      <span class="emoji">⭐</span>
+      <strong>Reviews</strong>
+      <small>Customer feedback</small>
+    </a>
+
+    <a href="seller-settings.html" class="menu-card">
+      <span class="emoji">⚙️</span>
+      <strong>Settings</strong>
+      <small>Account settings</small>
+    </a>
+
+    <a href="index.html" class="menu-card">
+      <span class="emoji">🌐</span>
+      <strong>Marketplace</strong>
+      <small>Visit main store</small>
+    </a>
+
+  </section>
+
+  <div class="notice">
+    <strong>Seller Account Notice</strong><br>
+    Your seller account may require admin approval before your products
+    can appear in the marketplace. This dashboard currently displays
+    demo data stored on this device.
+  </div>
+
+  <a href="index.html" class="bottom-link">← Back to Marketplace</a>
+
+</main>
+
+<script>
+  const session = JSON.parse(
+    localStorage.getItem("gb_seller_session") || "null"
+  );
+
+  if (!session) {
+    alert("Please login to access Seller Center.");
+    window.location.href = "seller-login.html";
+  } else {
+
+    const sellers = JSON.parse(
+      localStorage.getItem("gb_sellers") || "[]"
+    );
+
+    const seller = sellers.find(
+      item => item.email.toLowerCase() === session.email.toLowerCase()
+    );
+
+    if (seller) {
+      document.getElementById("sellerName").textContent =
+        seller.ownerName;
+
+      document.getElementById("shopName").textContent =
+        seller.shopName;
+
+      document.getElementById("sellerStatus").textContent =
+        seller.status;
+    } else {
+      document.getElementById("sellerName").textContent =
+        session.email;
+    }
+
+    const products = JSON.parse(
+      localStorage.getItem("gb_seller_products") || "[]"
+    );
+
+    const orders = JSON.parse(
+      localStorage.getItem("gb_orders") || "[]"
+    );
+
+    document.getElementById("productCount").textContent =
+      products.filter(p => p.sellerEmail === session.email).length;
+
+    const sellerOrders = orders.filter(order =>
+      (order.items || []).some(item =>
+        item.sellerEmail === session.email
+      )
+    );
+
+    document.getElementById("orderCount").textContent =
+      sellerOrders.length;
+
+    document.getElementById("pendingCount").textContent =
+      sellerOrders.filter(order => order.status === "Pending").length;
+
+    const sales = sellerOrders.reduce((total, order) => {
+      return total + (order.items || [])
+        .filter(item => item.sellerEmail === session.email)
+        .reduce((sum, item) =>
+          sum + (Number(item.price) * Number(item.quantity || 1)), 0
+        );
+    }, 0);
+
+    document.getElementById("salesTotal").textContent =
+      "Rs. " + sales.toLocaleString("en-PK");
+  }
+
+  document.getElementById("logoutBtn").addEventListener("click", function() {
+    localStorage.removeItem("gb_seller_session");
+    window.location.href = "seller-login.html";
+  });
+</script>
+
+</body>
+</html>

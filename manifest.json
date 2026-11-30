@@ -1,0 +1,30 @@
+
+{
+  "id": "/",
+  "name": "GB Marketplace - Gilgit Baltistan",
+  "short_name": "GB Market",
+  "description": "Your Regional Marketplace for Gilgit-Baltistan",
+  "start_url": "./index.html",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#f5f5f5",
+  "theme_color": "#f85606",
+  "categories": [
+    "shopping",
+    "business"
+  ],
+  "icons": [
+  {
+    "src": "assets/icon-192.png",
+    "sizes": "192x192",
+    "type": "image/png"
+  },
+  {
+    "src": "assets/icon-512.png",
+    "sizes": "512x512",
+    "type": "image/png"
+  }
+],
+  "lang": "en"
+}

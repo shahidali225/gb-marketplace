@@ -1,0 +1,348 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Manage Reviews - GB Marketplace</title>
+  <link rel="stylesheet" href="css/style.css">
+
+  <style>
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      padding: 15px;
+      background: #f5f5f5;
+      font-family: Arial, sans-serif;
+      color: #222;
+    }
+
+    .container {
+      max-width: 1100px;
+      margin: auto;
+    }
+
+    .topbar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+      margin-bottom: 20px;
+    }
+
+    .topbar a {
+      color: #f85606;
+      text-decoration: none;
+      font-weight: bold;
+    }
+
+    h1 { font-size: 25px; }
+
+    .stats {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
+      gap: 12px;
+      margin-bottom: 20px;
+    }
+
+    .stat, .panel {
+      background: white;
+      padding: 18px;
+      border-radius: 12px;
+      box-shadow: 0 2px 8px #0000000c;
+    }
+
+    .stat strong {
+      display: block;
+      font-size: 25px;
+      margin-top: 8px;
+      color: #f85606;
+    }
+
+    .filters {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+      margin: 15px 0;
+    }
+
+    button, select {
+      padding: 10px 13px;
+      border: 1px solid #ddd;
+      border-radius: 7px;
+      background: white;
+      cursor: pointer;
+    }
+
+    button.active {
+      background: #f85606;
+      color: white;
+      border-color: #f85606;
+    }
+
+    .review {
+      background: white;
+      padding: 17px;
+      border-radius: 12px;
+      margin-bottom: 12px;
+      box-shadow: 0 2px 8px #0000000c;
+    }
+
+    .review-head {
+      display: flex;
+      justify-content: space-between;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .stars {
+      color: #f5a623;
+      font-size: 19px;
+      letter-spacing: 2px;
+    }
+
+    .muted {
+      color: #777;
+      font-size: 13px;
+      margin-top: 7px;
+    }
+
+    .review-text {
+      margin: 15px 0;
+      line-height: 1.6;
+      overflow-wrap: anywhere;
+    }
+
+    .actions {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .hide-btn {
+      background: #fff3e9;
+      color: #d94b00;
+      border-color: #ffd1b8;
+    }
+
+    .delete-btn {
+      background: #ffecec;
+      color: #c62828;
+      border-color: #ffcaca;
+    }
+
+    .empty {
+      text-align: center;
+      padding: 35px 10px;
+      color: #777;
+    }
+
+    .status {
+      font-size: 12px;
+      padding: 5px 9px;
+      border-radius: 20px;
+      background: #e7f7eb;
+      color: #16813a;
+    }
+
+    .status.hidden {
+      background: #fff0e5;
+      color: #c45a00;
+    }
+  </style>
+</head>
+
+<body>
+
+<div class="container">
+
+  <div class="topbar">
+    <h1>Customer Reviews</h1>
+    <a href="admin-dashboard.html">← Admin Dashboard</a>
+  </div>
+
+  <div class="stats">
+    <div class="stat">
+      Total Reviews
+      <strong id="totalReviews">0</strong>
+    </div>
+
+    <div class="stat">
+      Average Rating
+      <strong id="averageRating">0.0</strong>
+    </div>
+
+    <div class="stat">
+      Five Star Reviews
+      <strong id="fiveStar">0</strong>
+    </div>
+  </div>
+
+  <div class="panel">
+
+    <h3>Filter Reviews</h3>
+
+    <div class="filters">
+      <button class="active" onclick="filterReviews('All', this)">All</button>
+      <button onclick="filterReviews('5', this)">5 Stars</button>
+      <button onclick="filterReviews('4', this)">4 Stars</button>
+      <button onclick="filterReviews('3', this)">3 Stars</button>
+      <button onclick="filterReviews('2', this)">2 Stars</button>
+      <button onclick="filterReviews('1', this)">1 Star</button>
+    </div>
+
+    <div id="reviewsList"></div>
+
+  </div>
+
+</div>
+
+<script>
+  // Admin access check
+  if (!localStorage.getItem("gb_admin_session")) {
+    window.location.href = "admin-login.html";
+  }
+
+  let reviews = JSON.parse(localStorage.getItem("gb_reviews")) || [];
+  let currentFilter = "All";
+
+  function saveReviews() {
+    localStorage.setItem("gb_reviews", JSON.stringify(reviews));
+  }
+
+  function renderStats() {
+    const total = reviews.length;
+
+    const average = total
+      ? reviews.reduce((sum, review) => {
+          return sum + Number(review.rating || 0);
+        }, 0) / total
+      : 0;
+
+    const five = reviews.filter(review =>
+      Number(review.rating) === 5
+    ).length;
+
+    document.getElementById("totalReviews").textContent = total;
+    document.getElementById("averageRating").textContent =
+      average.toFixed(1) + " ★";
+    document.getElementById("fiveStar").textContent = five;
+  }
+
+  function filterReviews(filter, button) {
+    currentFilter = filter;
+
+    document.querySelectorAll(".filters button").forEach(btn => {
+      btn.classList.remove("active");
+    });
+
+    button.classList.add("active");
+    renderReviews();
+  }
+
+  function renderReviews() {
+    const container = document.getElementById("reviewsList");
+
+    let filtered = reviews.filter(review => {
+      return currentFilter === "All" ||
+        Number(review.rating) === Number(currentFilter);
+    });
+
+    if (!filtered.length) {
+      container.innerHTML =
+        '<div class="empty">No reviews found.</div>';
+      return;
+    }
+
+    container.innerHTML = filtered.map(review => {
+      const index = reviews.indexOf(review);
+      const rating = Math.max(0, Math.min(5, Number(review.rating) || 0));
+      const stars = "★".repeat(rating) + "☆".repeat(5 - rating);
+      const hidden = review.status === "Hidden";
+
+      const customer = escapeHTML(
+        review.customerName || review.customer || "Customer"
+      );
+
+      const seller = escapeHTML(review.sellerEmail || "Not available");
+      const product = escapeHTML(review.productName || review.product || "Product");
+      const comment = escapeHTML(review.comment || review.text || review.review || "No written review");
+      const date = escapeHTML(review.date || review.createdAt || "Date unavailable");
+
+      return `
+        <div class="review">
+          <div class="review-head">
+            <div>
+              <strong>${customer}</strong>
+              <div class="muted">Product: ${product}</div>
+              <div class="muted">Seller: ${seller}</div>
+            </div>
+
+            <div>
+              <div class="stars">${stars}</div>
+              <span class="status ${hidden ? "hidden" : ""}">
+                ${hidden ? "Hidden" : "Published"}
+              </span>
+            </div>
+          </div>
+
+          <div class="review-text">${comment}</div>
+
+          <div class="muted">Date: ${date}</div>
+
+          <div class="actions" style="margin-top:14px;">
+            <button class="hide-btn" onclick="toggleReview(${index})">
+              ${hidden ? "Restore Review" : "Hide Review"}
+            </button>
+
+            <button class="delete-btn" onclick="deleteReview(${index})">
+              Delete Review
+            </button>
+          </div>
+        </div>
+      `;
+    }).join("");
+  }
+
+  function toggleReview(index) {
+    if (!reviews[index]) return;
+
+    reviews[index].status =
+      reviews[index].status === "Hidden" ? "Published" : "Hidden";
+
+    saveReviews();
+    renderStats();
+    renderReviews();
+  }
+
+  function deleteReview(index) {
+    if (!reviews[index]) return;
+
+    if (!confirm("Are you sure you want to delete this review?")) {
+      return;
+    }
+
+    reviews.splice(index, 1);
+    saveReviews();
+    renderStats();
+    renderReviews();
+  }
+
+  function escapeHTML(value) {
+    return String(value).replace(/[&<>"']/g, char => ({
+      "&": "&amp;",
+      "<": "&lt;",
+      ">": "&gt;",
+      '"': "&quot;",
+      "'": "&#039;"
+    })[char]);
+  }
+
+  renderStats();
+  renderReviews();
+</script>
+
+</body>
+</html>
