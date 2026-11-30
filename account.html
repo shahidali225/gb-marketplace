@@ -2,478 +2,454 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>My Account - GB Marketplace</title>
-  <link rel="stylesheet" href="css/style.css">
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>My Account - GB Marketplace</title>
+<link rel="stylesheet" href="css/style.css">
 
-  <style>
-    .account-page {
-      max-width: 750px;
-      margin: 25px auto 100px;
-      padding: 15px;
-    }
-
-    .profile-card {
-      background: white;
-      padding: 25px;
-      border-radius: 15px;
-      text-align: center;
-      box-shadow: 0 2px 12px #00000010;
-      margin: 20px 0;
-    }
-
-    .avatar {
-      width: 85px;
-      height: 85px;
-      border-radius: 50%;
-      background: #fff0e7;
-      color: #f85606;
-      display: grid;
-      place-items: center;
-      font-size: 35px;
-      font-weight: bold;
-      margin: 0 auto 12px;
-      cursor: pointer;
-      overflow: hidden;
-      position: relative;
-    }
-
-    .avatar img {
-      width: 100%;
-      height: 100%;
-      object-fit: cover;
-      border-radius: 50%;
-    }
-
-    .account-menu {
-      background: white;
-      border-radius: 13px;
-      overflow: hidden;
-      box-shadow: 0 2px 12px #00000010;
-    }
-
-    .account-menu a,
-    .account-menu button {
-      display: block;
-      width: 100%;
-      padding: 17px;
-      text-align: left;
-      border: none;
-      border-bottom: 1px solid #eee;
-      background: white;
-      text-decoration: none;
-      color: #333;
-      font-size: 15px;
-      cursor: pointer;
-    }
-
-    .account-menu a:last-child {
-      border-bottom: none;
-    }
-
-    .account-menu a span {
-      float: right;
-      color: #999;
-    }
-
-    .edit-card {
-      background: white;
-      padding: 20px;
-      border-radius: 13px;
-      margin-top: 20px;
-    }
-
-    .edit-card label {
-      display: block;
-      font-weight: bold;
-      margin: 13px 0 6px;
-    }
-
-    .edit-card input,
-    .edit-card select {
-      width: 100%;
-      padding: 12px;
-      border: 1px solid #ddd;
-      border-radius: 8px;
-      font-size: 15px;
-      box-sizing: border-box;
-    }
-
-    .save-btn {
-      width: 100%;
-      padding: 14px;
-      background: #f85606;
-      color: white;
-      border: none;
-      border-radius: 8px;
-      margin-top: 18px;
-      font-size: 16px;
-      font-weight: bold;
-      cursor: pointer;
-    }
-
-    .message {
-      color: #16833b;
-      margin-top: 12px;
-    }
-    .account-header {
-  display: flex;
-  align-items: center;
-  gap: 10px;
-  margin-bottom: 25px;
-  background: #f85606;
-  padding: 12px 16px;
-  border-radius: 10px;
-}
-
-.account-header img {
-  width: 45px;
-  height: 45px;
-  object-fit: contain;
-  border-radius: 10px;
-}
-
-.account-header span {
-  color: white;
-  font-size: 22px;
-  font-weight: bold;
-}
-
-.account-header a {
-  text-decoration: none;
-}
-  </style>
+<style>
+*{box-sizing:border-box}
+.account-page{max-width:750px;margin:25px auto 100px;padding:15px}
+.account-header{display:flex;align-items:center;gap:10px;background:#f85606;padding:12px 16px;border-radius:10px;margin-bottom:25px}
+.account-header img{width:45px;height:45px;object-fit:contain;border-radius:10px}
+.account-header span{color:white;font-size:22px;font-weight:bold}
+.account-header a{text-decoration:none}
+.auth-card,.profile-card,.edit-card,.account-menu{background:white;padding:22px;border-radius:13px;box-shadow:0 2px 12px #00000010;margin:18px 0}
+.auth-card h2,.edit-card h2{margin-top:0}
+.auth-card input,.edit-card input,.edit-card select{width:100%;padding:13px;border:1px solid #ddd;border-radius:8px;margin:7px 0 14px;font-size:15px}
+.auth-btn,.save-btn{width:100%;padding:14px;background:#f85606;color:white;border:0;border-radius:8px;font-size:16px;font-weight:bold;cursor:pointer;margin-top:8px}
+.switch-btn,.forgot-btn{border:0;background:none;color:#f85606;padding:12px;cursor:pointer}
+.auth-message,.message{margin-top:12px;font-size:14px;overflow-wrap:anywhere}
+.avatar{width:85px;height:85px;border-radius:50%;background:#fff0e7;color:#f85606;display:grid;place-items:center;font-size:35px;font-weight:bold;margin:0 auto 12px;cursor:pointer;overflow:hidden}
+.avatar img{width:100%;height:100%;object-fit:cover}
+.profile-card{text-align:center}
+.account-menu{padding:0;overflow:hidden}
+.account-menu a,.account-menu button{display:block;width:100%;padding:17px;text-align:left;border:0;border-bottom:1px solid #eee;background:white;text-decoration:none;color:#333;font-size:15px;cursor:pointer}
+.account-menu a span{float:right;color:#999}
+.edit-card label{display:block;font-weight:bold;margin-top:12px}
+.hidden{display:none!important}
+#authEmail{margin-bottom:12px}
+</style>
 </head>
 
 <body>
+<main class="account-page">
 
-  <main class="account-page">
-    <div class="account-header">
-  <a href="index.html">
-    <img src="assets/icon-192.png" alt="GB Marketplace Logo">
-  </a>
-  <span>GB Marketplace</span>
-    </div>
+<div class="account-header">
+<a href="index.html"><img src="assets/icon-192.png" alt="GB Marketplace"></a>
+<span>GB Marketplace</span>
+</div>
 
-    <h1>My Account</h1>
-    <p>Manage your GB Marketplace account.</p>
+<h1>My Account</h1>
+<p>Manage your GB Marketplace account.</p>
 
-    <section class="profile-card">
+<!-- Authentication -->
+<section class="auth-card" id="authCard">
+<h2 id="authTitle">Customer Login</h2>
 
-      <!-- Click Profile Icon to Upload Picture -->
-      <div class="avatar"
-           id="avatar"
-           onclick="document.getElementById('imageUpload').click()"
-           title="Change Profile Picture">
+<form id="authForm">
+<label>Email Address</label>
+<input type="email" id="authEmail" placeholder="Enter your email" required>
 
-        <img id="profileImage"
-             src=""
-             alt="Profile Picture"
-             style="display:none;">
+<label>Password</label>
+<input type="password" id="authPassword" placeholder="Enter password" minlength="6" required>
 
-        <span id="avatarLetter">G</span>
+<div id="nameField" class="hidden">
+<label>Full Name</label>
+<input type="text" id="registerName" placeholder="Your full name">
+</div>
 
-      </div>
+<button class="auth-btn" id="authSubmit" type="submit">Login</button>
+</form>
 
-      <input type="file"
-             id="imageUpload"
-             accept="image/*"
-             hidden>
+<button class="forgot-btn" id="forgotButton" type="button">Forgot Password?</button>
 
-      <h2 id="displayName">Guest Customer</h2>
-      <p id="displayPhone">No mobile number added</p>
+<p style="text-align:center">
+<span id="switchText">Don't have an account?</span>
+<button class="switch-btn" id="switchButton" type="button">Create Account</button>
+</p>
 
-    </section>
+<p class="auth-message" id="authMessage"></p>
+</section>
 
-    <section class="account-menu">
+<!-- Customer Profile -->
+<section id="customerArea" class="hidden">
 
-      <a href="orders.html">
-        📦 My Orders <span>›</span>
-      </a>
+<section class="profile-card">
+<div class="avatar" onclick="document.getElementById('imageUpload').click()">
+<img id="profileImage" class="hidden" alt="Profile">
+<span id="avatarLetter">G</span>
+</div>
 
-      <a href="cart.html">
-        🛒 My Cart <span>›</span>
-      </a>
+<input type="file" id="imageUpload" accept="image/*" hidden>
 
-      <a href="#profileForm">
-        👤 Edit Profile <span>›</span>
-      </a>
+<h2 id="displayName">Customer</h2>
+<p id="displayEmail"></p>
+<p id="displayPhone">No mobile number added</p>
+</section>
 
-      <a href="#profileForm">
-        📍 Delivery Information <span>›</span>
-      </a>
+<section class="account-menu">
+<a href="orders.html">📦 My Orders <span>›</span></a>
+<a href="cart.html">🛒 My Cart <span>›</span></a>
+<a href="#profileForm">👤 Edit Profile <span>›</span></a>
 
-      <button id="languageButton" type="button">
-        🌐 Language: <span id="languageText">English</span>
-      </button>
+<button id="languageButton" type="button">
+🌐 Language: <span id="languageText">English</span>
+</button>
 
-      <button id="logoutButton" type="button">
-        🚪 Clear Local Profile
-      </button>
+<button id="logoutButton" type="button">🚪 Logout</button>
+</section>
 
-    </section>
+<section class="edit-card" id="profileForm">
+<h2>Edit Profile</h2>
 
-    <section class="edit-card" id="profileForm">
+<form id="accountForm">
 
-      <h2>Edit Profile</h2>
+<label>Full Name</label>
+<input type="text" id="fullName" required>
 
-      <form id="accountForm">
+<label>Mobile Number</label>
+<input type="tel" id="phone" placeholder="03XXXXXXXXX"
+pattern="03[0-9]{9}" maxlength="11" required>
 
-        <label>Full Name</label>
-        <input
-          type="text"
-          id="fullName"
-          placeholder="Enter your name"
-          required
-        >
+<label>District</label>
+<select id="district" required>
+<option value="">Select District</option>
+<option>Skardu</option>
+<option>Gilgit</option>
+<option>Hunza</option>
+<option>Ghizer</option>
+<option>Ghanche</option>
+<option>Shigar</option>
+<option>Kharmang</option>
+<option>Astore</option>
+<option>Diamer</option>
+<option>Other</option>
+</select>
 
-        <label>Mobile Number</label>
-        <input
-          type="tel"
-          id="phone"
-          placeholder="03XXXXXXXXX"
-          pattern="03[0-9]{9}"
-          maxlength="11"
-          required
-        >
+<label>Full Address</label>
+<input type="text" id="address" placeholder="Village, street, house number">
 
-        <label>District</label>
-        <select id="district" required>
-          <option value="">Select District</option>
-          <option>Skardu</option>
-          <option>Gilgit</option>
-          <option>Hunza</option>
-          <option>Ghizer</option>
-          <option>Ghanche</option>
-          <option>Shigar</option>
-          <option>Kharmang</option>
-          <option>Astore</option>
-          <option>Diamer</option>
-          <option>Other</option>
-        </select>
+<button class="save-btn" type="submit">Save Profile</button>
+<p class="message" id="message"></p>
 
-        <label>Full Address</label>
-        <input
-          type="text"
-          id="address"
-          placeholder="Village, street, house number"
-        >
+</form>
+</section>
+</section>
+</main>
 
-        <button class="save-btn" type="submit">
-          Save Profile
-        </button>
-
-        <p class="message" id="message"></p>
-
-      </form>
-
-    </section>
-
-  </main>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="js/supabase.js"></script>
 
 <script>
-  const form = document.getElementById("accountForm");
+const client = supabaseClient;
 
-  const fields = {
-    name: document.getElementById("fullName"),
-    phone: document.getElementById("phone"),
-    district: document.getElementById("district"),
-    address: document.getElementById("address")
+let authMode = "login";
+
+const authForm = document.getElementById("authForm");
+const authMessage = document.getElementById("authMessage");
+const authCard = document.getElementById("authCard");
+const customerArea = document.getElementById("customerArea");
+
+function showMessage(message, color="#16833b") {
+  authMessage.textContent = message;
+  authMessage.style.color = color;
+}
+
+function setMode(mode) {
+  authMode = mode;
+  authMessage.textContent = "";
+
+  const register = mode === "register";
+
+  document.getElementById("authTitle").textContent =
+    register ? "Create Customer Account" : "Customer Login";
+
+  document.getElementById("authSubmit").textContent =
+    register ? "Create Account" : "Login";
+
+  document.getElementById("nameField").classList.toggle("hidden", !register);
+  document.getElementById("forgotButton").classList.toggle("hidden", register);
+
+  document.getElementById("registerName").required = register;
+
+  document.getElementById("switchText").textContent =
+    register ? "Already have an account?" : "Don't have an account?";
+
+  document.getElementById("switchButton").textContent =
+    register ? "Login" : "Create Account";
+}
+
+document.getElementById("switchButton").addEventListener("click", () => {
+  setMode(authMode === "login" ? "register" : "login");
+});
+
+async function saveProfile(user, name, phone="", district="", address="") {
+  const { error } = await client
+    .from("profiles")
+    .upsert({
+      id: user.id,
+      full_name: name,
+      phone: phone,
+      district: district,
+      address: address,
+      role: "customer"
+    }, { onConflict: "id" });
+
+  if (error) throw error;
+}
+
+authForm.addEventListener("submit", async (event) => {
+  event.preventDefault();
+
+  const email = document.getElementById("authEmail").value.trim();
+  const password = document.getElementById("authPassword").value;
+  const submit = document.getElementById("authSubmit");
+
+  submit.disabled = true;
+  showMessage("Please wait...");
+
+  try {
+    if (authMode === "register") {
+      const name = document.getElementById("registerName").value.trim();
+
+      const { data, error } = await client.auth.signUp({
+        email,
+        password,
+        options: {
+          emailRedirectTo: location.origin + location.pathname,
+          data: {
+            full_name: name,
+            role: "customer"
+          }
+        }
+      });
+
+      if (error) throw error;
+
+      if (data.session && data.user) {
+        await saveProfile(data.user, name);
+        showMessage("Account created successfully!");
+        await loadAccount();
+      } else {
+        showMessage("Registration successful! Please check your email and verify your account before login.");
+      }
+
+    } else {
+      const { data, error } = await client.auth.signInWithPassword({
+        email,
+        password
+      });
+
+      if (error) throw error;
+
+      showMessage("Login successful!");
+      await loadAccount();
+    }
+
+  } catch (error) {
+    showMessage(error.message, "#d93025");
+  } finally {
+    submit.disabled = false;
+  }
+});
+
+document.getElementById("forgotButton").addEventListener("click", async () => {
+  const email = document.getElementById("authEmail").value.trim();
+
+  if (!email) {
+    showMessage("Please enter your email address first.", "#d93025");
+    return;
+  }
+
+  try {
+    const { error } = await client.auth.resetPasswordForEmail(email, {
+      redirectTo: location.origin + location.pathname
+    });
+
+    if (error) throw error;
+
+    showMessage("Password reset link sent. Check your email.");
+  } catch (error) {
+    showMessage(error.message, "#d93025");
+  }
+});
+
+async function loadAccount() {
+  const { data, error } = await client.auth.getUser();
+
+  if (error || !data.user) {
+    authCard.classList.remove("hidden");
+    customerArea.classList.add("hidden");
+    return;
+  }
+
+  const user = data.user;
+
+  const { data: profile, error: profileError } = await client
+    .from("profiles")
+    .select("full_name, phone, district, address")
+    .eq("id", user.id)
+    .maybeSingle();
+
+  if (profileError) {
+    showMessage(profileError.message, "#d93025");
+    return;
+  }
+
+  authCard.classList.add("hidden");
+  customerArea.classList.remove("hidden");
+
+  const name = profile?.full_name || user.user_metadata?.full_name || "Customer";
+
+  document.getElementById("displayName").textContent = name;
+  document.getElementById("displayEmail").textContent = user.email || "";
+  document.getElementById("displayPhone").textContent =
+    profile?.phone || "No mobile number added";
+
+  document.getElementById("fullName").value = profile?.full_name || "";
+  document.getElementById("phone").value = profile?.phone || "";
+  document.getElementById("district").value = profile?.district || "";
+  document.getElementById("address").value = profile?.address || "";
+
+  document.getElementById("avatarLetter").textContent =
+    name.charAt(0).toUpperCase();
+
+  showPicture();
+}
+
+document.getElementById("accountForm").addEventListener("submit", async (event) => {
+  event.preventDefault();
+
+  const { data, error } = await client.auth.getUser();
+
+  if (error || !data.user) return;
+
+  const profile = {
+    full_name: document.getElementById("fullName").value.trim(),
+    phone: document.getElementById("phone").value.trim(),
+    district: document.getElementById("district").value,
+    address: document.getElementById("address").value.trim()
   };
 
-  const imageUpload = document.getElementById("imageUpload");
-  const profileImage = document.getElementById("profileImage");
-  const avatarLetter = document.getElementById("avatarLetter");
+  try {
+    const { error: updateError } = await client
+      .from("profiles")
+      .upsert({
+        id: data.user.id,
+        ...profile,
+        role: "customer"
+      }, { onConflict: "id" });
 
-  // Load customer profile
-  function getProfile() {
-    try {
-      return JSON.parse(
-        localStorage.getItem("gb_customer") || "{}"
-      );
-    } catch {
-      return {};
-    }
-  }
-
-  // Show profile information
-  function showProfile() {
-    const profile = getProfile();
-
-    fields.name.value = profile.name || "";
-    fields.phone.value = profile.phone || "";
-    fields.district.value = profile.district || "";
-    fields.address.value = profile.address || "";
-
-    document.getElementById("displayName").textContent =
-      profile.name || "Guest Customer";
-
-    document.getElementById("displayPhone").textContent =
-      profile.phone || "No mobile number added";
-
-    avatarLetter.textContent =
-      profile.name ? profile.name.charAt(0).toUpperCase() : "G";
-
-    showPicture();
-  }
-
-  // Show saved profile picture
-  function showPicture() {
-    const savedImage = localStorage.getItem("gb_profile_picture");
-
-    if (savedImage) {
-      profileImage.src = savedImage;
-      profileImage.style.display = "block";
-      avatarLetter.style.display = "none";
-    } else {
-      profileImage.removeAttribute("src");
-      profileImage.style.display = "none";
-      avatarLetter.style.display = "block";
-    }
-  }
-
-  // Upload profile picture
-  imageUpload.addEventListener("change", function() {
-
-    const file = this.files[0];
-
-    if (!file) return;
-
-    if (!file.type.startsWith("image/")) {
-      alert("Please select a valid image.");
-      this.value = "";
-      return;
-    }
-
-    if (file.size > 5 * 1024 * 1024) {
-      alert("Please select an image smaller than 5 MB.");
-      this.value = "";
-      return;
-    }
-
-    const reader = new FileReader();
-
-    reader.onload = function(event) {
-
-      const image = new Image();
-
-      image.onload = function() {
-
-        const canvas = document.createElement("canvas");
-        const size = 300;
-
-        canvas.width = size;
-        canvas.height = size;
-
-        const ctx = canvas.getContext("2d");
-
-        const cropSize = Math.min(
-          image.width,
-          image.height
-        );
-
-        ctx.drawImage(
-          image,
-          (image.width - cropSize) / 2,
-          (image.height - cropSize) / 2,
-          cropSize,
-          cropSize,
-          0,
-          0,
-          size,
-          size
-        );
-
-        const compressedImage = canvas.toDataURL(
-          "image/jpeg",
-          0.75
-        );
-
-        try {
-          localStorage.setItem(
-            "gb_profile_picture",
-            compressedImage
-          );
-
-          showPicture();
-
-        } catch (error) {
-          alert("Storage full. Please clear some space or choose another picture.");
-        }
-      };
-
-      image.onerror = function() {
-        alert("Unable to load this picture.");
-      };
-
-      image.src = event.target.result;
-    };
-
-    reader.readAsDataURL(file);
-  });
-
-  // Save customer profile
-  form.addEventListener("submit", function(event) {
-
-    event.preventDefault();
-
-    if (!form.reportValidity()) return;
-
-    const profile = {
-      name: fields.name.value.trim(),
-      phone: fields.phone.value.trim(),
-      district: fields.district.value,
-      address: fields.address.value.trim()
-    };
-
-    localStorage.setItem(
-      "gb_customer",
-      JSON.stringify(profile)
-    );
+    if (updateError) throw updateError;
 
     document.getElementById("message").textContent =
       "Profile saved successfully!";
 
-    showProfile();
-  });
+    await loadAccount();
 
-  // Language selection
-  document.getElementById("languageButton")
-    .addEventListener("click", function() {
+  } catch (error) {
+    document.getElementById("message").textContent = error.message;
+  }
+});
 
-      const current =
-        localStorage.getItem("gb_language") || "English";
+async function showPicture() {
+  const saved = localStorage.getItem("gb_profile_picture");
+  const img = document.getElementById("profileImage");
+  const letter = document.getElementById("avatarLetter");
 
-      const next =
-        current === "English" ? "اردو" : "English";
+  if (saved) {
+    img.src = saved;
+    img.classList.remove("hidden");
+    letter.classList.add("hidden");
+  } else {
+    img.removeAttribute("src");
+    img.classList.add("hidden");
+    letter.classList.remove("hidden");
+  }
+}
 
-      localStorage.setItem("gb_language", next);
+document.getElementById("imageUpload").addEventListener("change", event => {
+  const file = event.target.files[0];
+  if (!file) return;
 
-      document.getElementById("languageText").textContent = next;
-    });
+  if (!file.type.startsWith("image/") || file.size > 5 * 1024 * 1024) {
+    alert("Please choose an image smaller than 5 MB.");
+    return;
+  }
 
-  // Clear local profile
-  document.getElementById("logoutButton")
-    .addEventListener("click", function() {
+  const reader = new FileReader();
 
-      if (confirm("Clear your saved local profile? Your orders and profile picture will remain saved.")) {
+  reader.onload = event => {
+    const image = new Image();
 
-        localStorage.removeItem("gb_customer");
+    image.onload = () => {
+      const canvas = document.createElement("canvas");
+      canvas.width = 300;
+      canvas.height = 300;
 
-        showProfile();
+      const size = Math.min(image.width, image.height);
+      const ctx = canvas.getContext("2d");
 
-        document.getElementById("message").textContent =
-          "Local profile cleared.";
+      ctx.drawImage(
+        image,
+        (image.width-size)/2,
+        (image.height-size)/2,
+        size, size, 0, 0, 300, 300
+      );
+
+      try {
+        localStorage.setItem(
+          "gb_profile_picture",
+          canvas.toDataURL("image/jpeg", 0.75)
+        );
+        showPicture();
+      } catch {
+        alert("Storage full. Choose another picture.");
       }
-    });
+    };
 
-  document.getElementById("languageText").textContent =
-    localStorage.getItem("gb_language") || "English";
+    image.src = event.target.result;
+  };
 
-  // Initial load
-  showProfile();
+  reader.readAsDataURL(file);
+});
 
+document.getElementById("languageButton").addEventListener("click", () => {
+  const current = localStorage.getItem("gb_language") || "English";
+  const next = current === "English" ? "اردو" : "English";
+
+  localStorage.setItem("gb_language", next);
+  document.getElementById("languageText").textContent = next;
+});
+
+document.getElementById("logoutButton").addEventListener("click", async () => {
+  if (!confirm("Are you sure you want to logout?")) return;
+
+  const { error } = await client.auth.signOut();
+
+  if (error) {
+    alert(error.message);
+    return;
+  }
+
+  customerArea.classList.add("hidden");
+  authCard.classList.remove("hidden");
+  authForm.reset();
+  setMode("login");
+});
+
+document.getElementById("languageText").textContent =
+  localStorage.getItem("gb_language") || "English";
+
+client.auth.onAuthStateChange((event, session) => {
+  if (event === "SIGNED_OUT") {
+    customerArea.classList.add("hidden");
+    authCard.classList.remove("hidden");
+  }
+});
+
+loadAccount();
 </script>
 
 </body>
