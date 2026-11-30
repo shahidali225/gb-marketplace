@@ -1,0 +1,35 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Supabase Connection Test</title>
+</head>
+<body>
+  <h2>GB Marketplace</h2>
+  <p id="status">Connecting...</p>
+
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <script src="js/supabase.js"></script>
+
+  <script>
+    async function testConnection() {
+      const status = document.getElementById("status");
+
+      const { data, error } = await supabaseClient
+        .from("products")
+        .select("id")
+        .limit(1);
+
+      if (error) {
+        status.textContent = "Connection Error: " + error.message;
+      } else {
+        status.textContent = "Database Connected Successfully!";
+      }
+    }
+
+    testConnection();
+  </script>
+</body>
+</html>
